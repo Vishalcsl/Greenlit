@@ -30,6 +30,7 @@ const readDir = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.json')).
 export function openStore({ dataDir = process.env.DATA_DIR || path.join(root, 'data/generated') } = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
   const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data/catalog.json'), 'utf8'));
+  const managedNotes = JSON.parse(fs.readFileSync(path.join(root, 'data/managed.json'), 'utf8')).apps;
   const guides = new Map();
   for (const g of [...readDir(dataDir), ...readDir(path.join(root, 'data/library'))]) guides.set(g.slug, g);
   const toolkit = (g) => catalog.apps.find((a) => a.slug.replace(/_/g, '') === slugify(g.name).replace(/-/g, ''));
@@ -39,8 +40,11 @@ export function openStore({ dataDir = process.env.DATA_DIR || path.join(root, 'd
     library: () => [...guides.values()].filter((g) => g.source === 'library'),
     generated: () => [...guides.values()].filter((g) => g.source !== 'library').sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     get: (slug) => guides.get(slug),
-    /** Whether Composio's directory lists a ready-made OAuth app: true, false, or undefined if not listed. */
-    managed: (g) => toolkit(g)?.managed,
+    /** What Composio's directory says about this app, or undefined if it is not there. `paths` is what we read for each choice. */
+    managed(g) {
+      const t = toolkit(g);
+      return t && { ready: t.managed, url: `https://docs.composio.dev/toolkits/${t.slug}`, paths: g.source === 'library' ? managedNotes[g.slug] : undefined };
+    },
     find({ query, domain }) {
       const q = query.toLowerCase();
       const alias = ALIASES[q];

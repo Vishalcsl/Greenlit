@@ -1,6 +1,6 @@
-// The live investigator. Claude chooses what to search, read and probe, then submits a guide.
+// The live investigator. An AI model (see models.js) chooses what to search, read and probe, then submits a guide.
 // This file owns the tools, the budget and the checks. See guide.js for what counts as evidence.
-import Anthropic from '@anthropic-ai/sdk';
+import { openSession, InvestigationError } from './models.js';
 import { readPage } from './net.js';
 import { probeDiscovery, probeToken } from './probe.js';
 import { GUIDE_SCHEMA, schemaErrors, validateGuide, finaliseGuide, checkEvidence, pageStore } from './guide.js';
@@ -19,12 +19,13 @@ How to work
 - Open pages with read_page before relying on them. Search snippets are leads, not evidence.
 - Call probe_oauth on likely hosts (the main domain, api., auth., accounts., mcp.) and on the token endpoint once you know it.
 - Separate "can create credentials" from "a limited group can connect" from "anyone can connect". Most surprises sit between the last two. A marketplace listing is often optional; say so when the docs do.
+- Look for where the provider answers developers' questions about their app, and open that page so you can cite it in support.
 - Work quickly: 6 to 12 pages is usually enough. Read several pages in parallel.
 
 Rules for evidence
 - Every quote is checked by code against the page you opened. It must be copied exactly, as one continuous passage. Quotes that fail are deleted along with the support they gave.
 - Cite probes by the id the tool returns (T1, T2). You cannot create those ids.
-- If no source gives a wait time, waitDays is null. Convert business days to calendar days. An unknown written down is more useful than a plausible guess.
+- If there is a review and no source gives its length, waitDays is null. If the provider's own setup guide takes an app all the way to real users with no approval step, waitDays is [0,0]: cite that guide, and put any remaining doubt in unknowns. The page then says no review was found, not that none exists. Convert business days to calendar days. An unknown written down is more useful than a plausible guess.
 - Cite only evidence that supports that exact statement. Leave the list empty for your own judgement; it will be labelled as judgement.
 - If sources disagree or look out of date, prefer the provider's newest page and list the conflict in unknowns.
 
@@ -52,11 +53,11 @@ const PROBE_SCHEMA = {
     token_endpoint: { type: 'string', description: 'Token URL to test with a fake client and code, or empty string' },
   },
 };
+/** Web search is added by each provider, because they run it on their side. */
 const TOOLS = [
-  { type: 'web_search_20260209', name: 'web_search', max_uses: 8 },
-  { name: 'read_page', description: 'Opens a public web page and returns its text and related links. Only pages opened here can be cited.', input_schema: READ_SCHEMA, eager_input_streaming: true },
-  { name: 'probe_oauth', description: 'Runs harmless live checks without credentials: looks for published OAuth settings, and sends a fake code to the token endpoint to see that it is live and what error it returns. Each result gets an id such as T1 that you can cite.', input_schema: PROBE_SCHEMA, eager_input_streaming: true },
-  { name: 'submit_guide', description: 'Submits the finished guide. Returns the problems to fix, or confirms it was accepted.', input_schema: GUIDE_SCHEMA, eager_input_streaming: true },
+  { name: 'read_page', description: 'Opens a public web page and returns its text and related links. Only pages opened here can be cited.', schema: READ_SCHEMA },
+  { name: 'probe_oauth', description: 'Runs harmless live checks without credentials: looks for published OAuth settings, and sends a fake code to the token endpoint to see that it is live and what error it returns. Each result gets an id such as T1 that you can cite.', schema: PROBE_SCHEMA },
+  { name: 'submit_guide', description: 'Submits the finished guide. Returns the problems to fix, or confirms it was accepted.', schema: GUIDE_SCHEMA },
 ];
 
 /** Long pages are cut to the parts near the requested words, so a quote can still be copied exactly. */
@@ -80,9 +81,9 @@ export function excerpt(text, find = [], limit = PAGE_CHARS) {
 
 const RELEVANT = /oauth|auth|scope|review|verif|publish|distribut|marketplace|submit|app|token|partner|limit|develop/i;
 
-export class InvestigationError extends Error {}
+export { InvestigationError };
 
-export async function investigate({ query, domain, emit = () => {}, client = new Anthropic(), model = process.env.MODEL || 'claude-opus-5-5' }) {
+export async function investigate({ query, domain, emit = () => {}, client, session = openSession }) {
   const started = Date.now();
   const pages = pageStore();
   const probes = [];
@@ -128,10 +129,10 @@ export async function investigate({ query, domain, emit = () => {}, client = new
   const schemas = { read_page: READ_SCHEMA, probe_oauth: PROBE_SCHEMA };
 
   const useTool = async (block) => {
-    const reply = (content, isError = false) => ({ type: 'tool_result', tool_use_id: block.id, content, ...(isError && { is_error: true }) });
+    const reply = (content, isError = false) => ({ id: block.id, content, isError });
     if (!Object.hasOwn(run, block.name)) return reply(`Unknown tool ${block.name}`, true);
     // Inputs stream without server-side validation, so check them here before running anything.
-    const bad = schemas[block.name] ? schemaErrors(schemas[block.name], block.input, 'input') : [];
+    const bad = schemas[block.name] ? schemaErrors(schemas[block.name], block.input, 'input') : block.input ? [] : ['input: must be valid JSON'];
     if (bad.length) return reply(bad.join('\n'), true);
     try {
       const out = await run[block.name](block.input);
@@ -142,7 +143,8 @@ export async function investigate({ query, domain, emit = () => {}, client = new
     }
   };
 
-  const messages = [{ role: 'user', content: `Investigate this app and submit a guide.\nApp: ${JSON.stringify(query)}${domain ? `\nWebsite given by the developer: ${domain}` : ''}\nToday: ${new Date().toISOString().slice(0, 10)}` }];
+  const prompt = `Investigate this app and submit a guide.\nApp: ${JSON.stringify(query)}${domain ? `\nWebsite given by the developer: ${domain}` : ''}\nToday: ${new Date().toISOString().slice(0, 10)}`;
+  const ai = session({ system: SYSTEM, tools: TOOLS, prompt, emit, client });
   const usage = { input: 0, output: 0 };
   let nudged = false;
   let reminded = false;
@@ -150,51 +152,31 @@ export async function investigate({ query, domain, emit = () => {}, client = new
   for (let turn = 1; turn <= MAX_TURNS && !result; turn++) {
     const left = DEADLINE_MS - (Date.now() - started);
     if (left <= 0) break;
-    const stream = client.beta.messages.stream({
-      model,
-      max_tokens: 32_000,
-      system: SYSTEM,
-      tools: TOOLS,
-      messages,
-      cache_control: { type: 'ephemeral' },
-      output_config: { effort: 'medium' },
-      // If a safety classifier declines by mistake, the API retries on another model in the same call.
-      ...(!/haiku/.test(model) && { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
-    }, { signal: AbortSignal.timeout(left) });
-    stream.on('contentBlock', (block) => {
-      if (block.type === 'server_tool_use' && block.input?.query) emit({ kind: 'search', text: block.input.query });
-      if (block.type === 'text' && block.text.trim()) emit({ kind: 'note', text: block.text.trim().slice(0, 240) });
-    });
-    const message = await stream.finalMessage();
-    usage.input += (message.usage.input_tokens ?? 0) + (message.usage.cache_read_input_tokens ?? 0) + (message.usage.cache_creation_input_tokens ?? 0);
-    usage.output += message.usage.output_tokens ?? 0;
-
-    if (message.stop_reason === 'refusal') throw new InvestigationError('The model declined this request.');
-    if (message.stop_reason === 'max_tokens') throw new InvestigationError('The guide came out too long to finish.');
-    messages.push({ role: 'assistant', content: message.content });
-    if (message.stop_reason === 'pause_turn') continue;
-
-    const calls = message.content.filter((b) => b.type === 'tool_use');
+    const { calls, paused, input, output } = await ai.next(AbortSignal.timeout(left));
+    usage.input += input;
+    usage.output += output;
+    if (paused) continue;
     if (!calls.length) {
       if (nudged) break;
       nudged = true;
-      messages.push({ role: 'user', content: 'Call submit_guide now with what you have established.' });
+      ai.reply([], 'Call submit_guide now with what you have established.');
       continue;
     }
-    const content = await Promise.all(calls.map(useTool));
+    const results = await Promise.all(calls.map(useTool));
+    let note = '';
     if (!result && !reminded && (turn >= WRAP_UP_TURN || Date.now() - started > WRAP_UP_MS)) {
       reminded = true;
       emit({ kind: 'note', text: 'Enough research. Writing the guide.' });
-      content.push({ type: 'text', text: 'Research time is up. Submit the guide next, and list what you could not establish in unknowns.' });
+      note = 'Research time is up. Submit the guide next, and list what you could not establish in unknowns.';
     }
-    messages.push({ role: 'user', content });
+    ai.reply(results, note);
   }
 
   if (!result) throw new InvestigationError('The investigation ran out of time before a guide passed its checks.');
   return {
     ...result.guide,
     meta: {
-      mode: 'agent', model, seconds: Math.round((Date.now() - started) / 1000), pagesRead: pages.count, tokens: usage,
+      mode: 'agent', model: ai.model, seconds: Math.round((Date.now() - started) / 1000), pagesRead: pages.count, tokens: usage,
       corrected: caught.length, dropped: result.rejected.length,
     },
   };

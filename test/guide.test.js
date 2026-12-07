@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isPublicAddress, parsePublicUrl, htmlToText } from '../src/net.js';
 import { quoteOnPage, finaliseGuide, validateGuide, pageStore, formatDays, formatMinutes } from '../src/guide.js';
-import { forecast } from '../public/forecast.js';
+import { forecast, versus, signalAt, chart, visitorDay } from '../public/forecast.js';
 import { parseQuery, slugify } from '../src/store.js';
 import { excerpt } from '../src/agent.js';
 import { draft, PAGE, URL_A } from './fixture.js';
@@ -49,12 +49,13 @@ test('a wait time without a source becomes unknown', () => {
 });
 
 test('a forum cannot pass as provider documentation', () => {
-  const store = pageStore();
-  const url = 'https://stackoverflow.com/q/1';
-  store.add(url, { ...PAGE, url });
-  const raw = draft();
-  raw.evidence[0].url = url;
-  assert.equal(finaliseGuide(raw, { pages: store }).guide.evidence[0].kind, 'reported');
+  for (const url of ['https://stackoverflow.com/q/1', 'https://forum.example.com/t/1']) {
+    const store = pageStore();
+    store.add(url, { ...PAGE, url });
+    const raw = draft();
+    raw.evidence[0].url = url;
+    assert.equal(finaliseGuide(raw, { pages: store }).guide.evidence[0].kind, 'reported');
+  }
 });
 
 test('unsafe links are removed', () => {
@@ -121,4 +122,44 @@ test('long work skips weekends', () => {
   raw.milestones[2].waitDays = [0, 0];
   const { guide } = finaliseGuide(raw, { pages: pages() });
   assert.match(forecast(guide, undefined, '2026-12-10', '2026-12-10').title, /by 17 Dec/);
+});
+
+test('a contact without a source is never shown, and an address must be quoted', () => {
+  const made = (support) => finaliseGuide({ ...draft(), support }, { pages: pages() }).guide.support;
+  const base = draft().support;
+  assert.equal(made(base).url, 'https://example.com/help');
+  assert.equal(made({ ...base, evidence: [] }), null);
+  assert.equal(made({ ...base, url: 'javascript:alert(1)' }), null);
+  assert.equal(made({ ...base, email: 'guess@example.com' }).email, '');
+  assert.equal(made(null), null);
+});
+
+test('the comparison shows only a saving the forecast supports', () => {
+  const on = (waitDays, known) => {
+    const raw = draft();
+    raw.milestones[2].waitDays = waitDays;
+    return versus(finaliseGuide(raw, { pages: pages() }).guide, 0, '2026-12-07', '2026-12-07', known);
+  };
+  assert.equal(on([7, 7]).title, 'Start up to 7 days sooner');
+  const wait = on([7, 7]);
+  assert.deepEqual([0, 3, 7].map((d) => signalAt(wait, d).own.text), ['7', '4', 'GO']);
+  assert.match(signalAt(wait, 3).own.say, /is reviewing/);
+  assert.equal(signalAt(on(null), 0).own.state, 'unknown');
+  assert.equal(on([0, 0]).title, 'Save up to 2 hours of setup');
+  assert.equal(on(null).title, 'Skip a review with no end date');
+  const none = on([7, 7], { covers: false, note: 'No.' });
+  assert.equal(none.title, 'This path needs your own app');
+  assert.deepEqual(none.managed, {}, 'no saving is claimed');
+});
+
+test('dates follow the day of the visit', () => {
+  const seen = (day) => { const f = forecast(draft(), undefined, day, day); return [chart(f).ticks[0].label, chart(f).ticks[1].label, f.rows.at(-1).end - f.start]; };
+  const [a, b] = [seen('2026-12-07'), seen('2026-12-15')];
+  assert.equal(a[0], 'Today');
+  assert.equal(b[0], 'Today');
+  assert.notEqual(a[1], b[1]);
+  assert.equal(chart(forecast(draft(), undefined, '2026-12-20', '2026-12-15')).ticks[0].label, '20 Dec');
+  const now = Date.parse('2026-12-15T20:00:00Z');
+  assert.equal(visitorDay('2026-12-16', now), '2026-12-16', 'already tomorrow in India');
+  for (const bad of ['2026-12-07', 'x', null]) assert.equal(visitorDay(bad, now), '2026-12-15');
 });

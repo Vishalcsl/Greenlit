@@ -1,0 +1,32 @@
+{
+ "checkedAt": "2026-12-07",
+ "apps": {
+  "github": [
+   { "covers": true, "note": "It asks for repo, user and workflow access by default. Remove what you do not need." },
+   { "covers": false, "note": "A GitHub App is something you bring yourself. Composio’s setup guide offers only that route." }
+  ],
+  "linear": [
+   { "covers": true, "note": "It covers reading, writing, and creating issues and comments." },
+   { "covers": false, "note": "To act under your own name in Linear, you need your own app." }
+  ],
+  "notion": [
+   { "covers": true, "note": "Notion shows changes under the app’s name, so they will not carry yours." },
+   { "covers": true, "note": "Notion shows changes under the app’s name, so they will not carry yours." }
+  ],
+  "slack": [
+   { "covers": true, "note": "Pick the Standard app. Slack has approved it." },
+   { "covers": true, "note": "Pick the Standard app. Slack has approved it and gives it higher limits, but it does not receive new-message events." },
+   { "covers": true, "note": "Pick the Standard app. Slack has approved it." }
+  ],
+  "gmail": [
+   { "covers": true, "note": "It asks for full mailbox access by default. Ask Composio before relying on a narrower set." },
+   { "covers": true, "note": "It asks for full mailbox access by default. Ask Composio before relying on a different set." },
+   { "covers": true, "note": "It asks for full mailbox access by default. Ask Composio before relying on a narrower set." }
+  ],
+  "linkedin": [
+   { "covers": true, "note": "It covers sign-in and the person’s own posts. Composio says its shared limits are strict." },
+   { "covers": false, "note": "Its default access is for a person’s own posts, and LinkedIn blocks mixing that with company page access." },
+   { "covers": false, "note": "Its default access is for a person’s own posts, not this data." }
+  ]
+ }
+}

@@ -17,4 +17,15 @@ export const saved = (key, area = 'localStorage') => ({
   set(value) { try { if (value === null) window[area].removeItem(key); else window[area].setItem(key, JSON.stringify(value)); } catch { /* not saved */ } },
 });
 
+/** The visitor's date, not the server's. */
+export const localDay = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+/** Runs when the date changes while a page is open, or when an old tab is opened again. */
+export function onNewDay(run) {
+  let day = localDay();
+  const check = () => { const now = localDay(); if (now !== day && !document.hidden) { day = now; run(now); } };
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', check);
+  setInterval(check, 60_000);
+}
+
 export const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });

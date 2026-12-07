@@ -2,15 +2,15 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import Anthropic from '@anthropic-ai/sdk';
 import { openStore, parseQuery } from './src/store.js';
 import { investigate, InvestigationError } from './src/agent.js';
+import { provider } from './src/models.js';
 import { scout } from './src/scout.js';
-import { forecast, isoDay } from './public/forecast.js';
+import { forecast, visitorDay } from './public/forecast.js';
 import { homePage, guidePage, newPage, methodPage, errorPage, toMarkdown } from './src/render.js';
 
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, f), 'utf8'));
-const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png' };
 const STATIC = Object.fromEntries(fs.readdirSync(path.join(import.meta.dirname, 'public')).map((f) => [`/${f}`, TYPES[path.extname(f)]]));
 const HEADERS = {
   'content-security-policy': "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
@@ -20,14 +20,14 @@ const HEADERS = {
 
 /** Why the model could not finish, in words a visitor can act on. Never includes raw API error text. */
 function fallbackReason(e) {
-  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return 'The server’s AI key was rejected.';
-  if (e instanceof Anthropic.RateLimitError) return 'The AI service is at its limit right now.';
+  if (e.status === 401 || e.status === 403) return 'The server’s AI key was rejected.';
+  if (e.status === 429 || e.code === 'rate_limit_exceeded') return 'The AI service is at its limit right now.';
   if (e instanceof InvestigationError) return e.message;
   return 'The AI service could not complete this request.';
 }
 
 export function createApp({
-  store = openStore(), live = Boolean(process.env.ANTHROPIC_API_KEY), agent = investigate, collect = scout,
+  store = openStore(), live = Boolean(provider()), agent = investigate, collect = scout,
   perHour = Number(process.env.GENERATIONS_PER_HOUR) || 6, perDay = Number(process.env.GENERATIONS_PER_DAY) || 60,
   trustProxy = process.env.TRUST_PROXY === '1',
 } = {}) {
@@ -40,9 +40,8 @@ export function createApp({
   const reusable = (guide) => guide && !(live && guide.outcome === 'partial');
 
   /** What the search box suggests: finished guides first, then every app in the directory. */
-  function suggestions() {
-    const today = isoDay(Date.now());
-    const guides = [...store.library(), ...store.generated()].map((g) => ({ name: g.name, slug: g.slug, note: g.outcome === 'oauth' ? forecast(g, undefined, today).short : 'Evidence only' }));
+  function suggestions(today) {
+    const guides = [...store.library(), ...store.generated()].map((g) => ({ name: g.name, slug: g.slug, note: g.outcome === 'oauth' ? forecast(g, undefined, today, today).short : 'Evidence only' }));
     const known = new Set(guides.map((g) => g.name.toLowerCase()));
     return [...guides, ...store.catalog.apps.filter((a) => !known.has(a.name.toLowerCase())).map((a) => ({ name: a.name }))];
   }
@@ -121,18 +120,19 @@ export function createApp({
 
   return http.createServer(async (req, res) => {
     const send = (status, type, body, extra = {}) => { res.writeHead(status, { ...HEADERS, 'content-type': `${type}; charset=utf-8`, ...extra }); res.end(body); };
-    const html = (body, status = 200) => send(status, 'text/html', body);
+    const html = (body, status = 200) => send(status, 'text/html', body, { 'cache-control': 'no-cache' }); // dates change daily
     const json = (body, status = 200) => send(status, 'application/json', JSON.stringify(body));
     try {
       const url = new URL(req.url, 'http://localhost');
       const route = url.pathname;
+      const today = visitorDay(url.searchParams.get('today'));
 
       if (req.method === 'POST' && route === '/api/guides') return await startGuide(req, json);
       if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'Not supported' }, 405);
 
-      if (route === '/') return html(homePage({ library: store.library(), generated: store.generated(), catalog: store.catalog, live }));
+      if (route === '/') return html(homePage({ library: store.library(), generated: store.generated(), catalog: store.catalog, live, today }));
       if (Object.hasOwn(STATIC, route)) return send(200, STATIC[route], fs.readFileSync(path.join(import.meta.dirname, 'public', route)), { 'cache-control': 'no-cache' });
-      if (route === '/apps.json') return json(suggestions());
+      if (route === '/apps.json') return json(suggestions(today));
       if (route === '/healthz') return json({ ok: true, live });
       if (route === '/method') return html(methodPage({ verification: readJson('data/verification.json'), corrections: readJson('data/corrections.json') }));
 
@@ -172,9 +172,9 @@ export function createApp({
 
 if (process.argv[1] === import.meta.filename) {
   const port = Number(process.env.PORT) || 3000;
-  const live = Boolean(process.env.ANTHROPIC_API_KEY);
-  createApp({ live }).listen(port, () => {
+  const ai = provider();
+  createApp().listen(port, () => {
     console.log(`Greenlit is running at http://localhost:${port}`);
-    console.log(live ? 'Live agent: on' : 'Live agent: off. New apps get evidence only. Add ANTHROPIC_API_KEY to .env for full guides.');
+    console.log(ai ? `Live agent: on (${ai})` : 'Live agent: off. New apps get evidence only. Add OPENAI_API_KEY or ANTHROPIC_API_KEY to .env for full guides.');
   });
 }

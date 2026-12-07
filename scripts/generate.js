@@ -1,11 +1,12 @@
 // Builds guides in bulk: npm run generate -- asana.com "HubSpot" zoom.us
 // Results land in DATA_DIR and are not added to the reviewed library automatically.
 import { investigate } from '../src/agent.js';
+import { provider } from '../src/models.js';
 import { openStore, parseQuery } from '../src/store.js';
 
 const apps = process.argv.slice(2);
-if (!apps.length || !process.env.ANTHROPIC_API_KEY) {
-  console.error(apps.length ? 'Set ANTHROPIC_API_KEY in .env first.' : 'Usage: npm run generate -- asana.com "HubSpot"');
+if (!apps.length || !provider()) {
+  console.error(apps.length ? 'Set OPENAI_API_KEY or ANTHROPIC_API_KEY in .env first.' : 'Usage: npm run generate -- asana.com "HubSpot"');
   process.exit(1);
 }
 const store = openStore();

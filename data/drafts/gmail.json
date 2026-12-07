@@ -358,6 +358,16 @@
    "why": "The tier depends on your data and users, and it changes the cost."
   }
  ],
+ "support": {
+  "team": "Google developer support",
+  "url": "https://developers.google.com/workspace/gmail/api/support",
+  "email": "",
+  "note": "Already in review? Reply to the last email from Google’s verification team instead. Direct email support is for Workspace customers, through their administrator.",
+  "evidence": [
+   "S21",
+   "S22"
+  ]
+ },
  "evidence": [
   {
    "id": "S1",
@@ -478,6 +488,18 @@
    "kind": "documented",
    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
    "quote": "access to the unapproved sensitive or restricted scopes in the app via OAuth will no longer work."
+  },
+  {
+   "id": "S21",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+   "quote": "reach out by directly responding to the last email that the verification team sent you"
+  },
+  {
+   "id": "S22",
+   "kind": "documented",
+   "url": "https://developers.google.com/workspace/gmail/api/support",
+   "quote": "If you are a Google Workspace customer, your administrator can"
   }
  ]
 }

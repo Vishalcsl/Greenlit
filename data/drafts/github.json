@@ -229,6 +229,16 @@
    "why": "The registration docs do not mention one. We found no source that rules it out."
   }
  ],
+ "support": {
+  "team": "GitHub Support",
+  "url": "https://support.github.com/",
+  "email": "",
+  "note": "Tickets need a paid plan. On GitHub Free, ask in GitHub Community discussions.",
+  "evidence": [
+   "S14",
+   "S15"
+  ]
+ },
  "evidence": [
   {
    "id": "S1",
@@ -307,6 +317,18 @@
    "kind": "documented",
    "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
    "quote": "API access to private organization resources is not available for unapproved OAuth apps."
+  },
+  {
+   "id": "S14",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/support/contacting-github-support/creating-a-support-ticket",
+   "quote": "You can use the GitHub Support portal to create a support ticket and speak to GitHub Support."
+  },
+  {
+   "id": "S15",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/support/contacting-github-support/creating-a-support-ticket",
+   "quote": "If your account uses GitHub Free, you can speak to GitHub users and staff on the GitHub Community discussions for most issues"
   }
  ]
 }

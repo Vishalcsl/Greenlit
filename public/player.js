@@ -1,6 +1,6 @@
 // The guide page: the forecast reacts to a choice, and the steps play one at a time.
-import { forecast, chart, pathFor, isoDay, MILESTONES, SIGNAL } from './forecast.js';
-import { say, move, saved } from './ui.js';
+import { forecast, versus, signalAt, chart, pathFor, MILESTONES, SIGNAL } from './forecast.js';
+import { say, move, saved, localDay, onNewDay } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.querySelector('.guide');
@@ -12,7 +12,7 @@ if (root && data) play(JSON.parse(data.textContent));
 function play(guide) {
   const store = saved(`greenlit:${root.dataset.slug}`);
   const state = { done: [], ready: [], ...store.get() };
-  const today = isoDay(Date.now() - new Date().getTimezoneOffset() * 60_000); // the visitor's date, not the server's
+  let today = localDay();
   const radios = [...root.querySelectorAll('[name="path"]')];
   const start = $('start');
   const cards = [...root.querySelectorAll('.step[data-step]')];
@@ -23,6 +23,7 @@ function play(guide) {
   const isDone = (i) => state.done.includes(guide.steps[i].title);
   const path = () => Number(radios.find((r) => r.checked)?.value ?? 0);
   let current = 0;
+  let cleared = null; // what “Start over” removed, until the next change
 
   // ---- Forecast
   const pct = (x) => `${Math.round(x * 100) / 100}%`;
@@ -33,6 +34,24 @@ function play(guide) {
     const after = rect.getBoundingClientRect();
     if (animated && before.width && after.width) move(rect, { transform: [`translateX(${before.left - after.left}px) scaleX(${before.width / after.width})`, 'translateX(0px) scaleX(1)'] }, { duration: 0.28 });
   }
+  let race = null;
+  function drawSignals() {
+    const day = $('v-day');
+    const now = signalAt(race, Number(day.value));
+    $('v-at').textContent = now.at;
+    day.setAttribute('aria-valuetext', `${now.at}. Composio’s app: ${now.managed.say}. Your own app: ${/\d/.test(now.own.text) ? `${now.own.text} ` : ''}${now.own.say}`);
+    for (const side of ['managed', 'own']) {
+      const light = root.querySelector(`[data-light="${side}"]`);
+      const s = now[side];
+      light.dataset.state = s.state;
+      const text = light.querySelector('text');
+      text.textContent = s.text;
+      text.dataset.size = s.text.length;
+      light.querySelector('[data-count]').textContent = /\d/.test(s.text) ? s.text : '';
+      light.querySelector('[data-say]').textContent = s.say;
+    }
+  }
+  $('v-day')?.addEventListener('input', drawSignals);
   function drawForecast(animated) {
     const f = forecast(guide, path(), start.value || today, today);
     const c = chart(f);
@@ -63,6 +82,20 @@ function play(guide) {
     }));
     const limits = panel.querySelector('.limits');
     limits.hidden = Number(limits.dataset.base) !== path();
+    const compared = root.querySelector('.versus');
+    if (compared) {
+      const v = versus(guide, path(), start.value || today, today, guide.managed?.[path()]);
+      race = v;
+      const day = $('v-day');
+      day.parentElement.hidden = !v.race.total;
+      day.max = v.race.total;
+      day.value = 0;
+      drawSignals();
+      compared.dataset.covers = v.covers;
+      $('v-title').textContent = v.title;
+      $('v-note').textContent = v.note;
+      for (const side of ['managed', 'own']) for (const [k, text] of Object.entries(v[side])) compared.querySelector(`[data-${side}="${k}"]`).textContent = text;
+    }
     if (animated) say(`${f.title}. ${f.detail}`);
   }
 
@@ -97,6 +130,10 @@ function play(guide) {
       leg.dataset.seen = '1';
     });
     $('done-count').textContent = `${done.length} of ${list.length} done`;
+    // Ticks come back on the next visit, so say where they came from and how to clear them.
+    $('kept').hidden = !done.length && !cleared;
+    $('kept-text').textContent = cleared ? 'Progress cleared' : 'Saved in this browser';
+    $('kept').querySelector('button span').textContent = cleared ? 'Undo' : 'Start over';
     $('meter').setAttribute('width', pct((done.length / list.length) * 100));
   }
   /** direction: 1 forward, -1 back, 0 no motion (first paint and keyboard use). */
@@ -118,8 +155,18 @@ function play(guide) {
     if (link) { e.preventDefault(); const i = Number(link.dataset.go); return go(i, pointer ? Math.sign(i - current) || 0 : 0); }
     const list = steps();
     if (e.target.closest('[data-back]')) return go(list[list.indexOf(current) - 1], pointer ? -1 : 0);
-    if (e.target.closest('[data-reset]')) { state.done = []; save(); return go(list[0], pointer ? -1 : 0); }
+    if (e.target.closest('[data-reset]')) {
+      const undo = cleared && e.target.closest('#kept');
+      const before = undo ? null : { done: state.done, ready: state.ready };
+      Object.assign(state, undo ? cleared : { done: [], ready: [] });
+      cleared = before;
+      save();
+      drawReady();
+      say(undo ? 'Progress restored' : 'Progress cleared');
+      return go(undo ? nextOpen() : list[0], pointer ? -1 : 0, !e.target.closest('#kept'));
+    }
     if (e.target.closest('[data-done]')) {
+      cleared = null;
       const { title } = guide.steps[current];
       if (isDone(current)) { state.done = state.done.filter((t) => t !== title); save(); return drawSteps(); }
       state.done.push(title);
@@ -142,14 +189,19 @@ function play(guide) {
   }
   const shared = new URLSearchParams(location.search).has('path');
   if (!shared && radios[state.path]) radios[state.path].checked = true;
-  start.min = today;
-  start.value = state.start > today ? state.start : today;
+  // A start date that has passed, or was never chosen, means today.
+  const setStart = () => { start.min = today; start.value = state.start > today ? state.start : today; };
+  setStart();
+  onNewDay((day) => { today = day; setStart(); drawForecast(false); });
   radios.forEach((r) => r.addEventListener('change', () => choose(true)));
   start.addEventListener('change', () => { if (start.value < today) start.value = today; state.start = start.value; save(); choose(true); });
 
-  root.querySelectorAll('[data-ready]').forEach((box) => {
-    const name = box.labels[0].textContent;
-    box.checked = state.ready.includes(name);
+  const boxes = [...root.querySelectorAll('[data-ready]')];
+  const nameOf = (box) => box.labels[0].textContent;
+  function drawReady() { boxes.forEach((box) => { box.checked = state.ready.includes(nameOf(box)); }); }
+  drawReady();
+  boxes.forEach((box) => {
+    const name = nameOf(box);
     box.addEventListener('change', () => { state.ready = box.checked ? [...state.ready, name] : state.ready.filter((t) => t !== name); save(); });
   });
 

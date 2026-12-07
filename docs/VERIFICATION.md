@@ -8,12 +8,12 @@ Checked on 7 December 2026 (UTC). The same results appear in the app at `/method
 
 | Guide | Quotes confirmed | Pages | Live tests conclusive |
 |---|---|---|---|
-| GitHub | 13 of 13 | 4 | 1 of 2 |
-| Linear | 14 of 14 | 3 | 3 of 3 |
-| Notion | 11 of 11 | 2 | 2 of 3 |
-| Slack | 15 of 15 | 5 | 3 of 3 |
-| Gmail | 20 of 20 | 5 | 2 of 2 |
-| LinkedIn | 20 of 20 | 5 | 1 of 2 |
+| GitHub | 15 of 15 | 5 | 1 of 2 |
+| Linear | 15 of 15 | 4 | 3 of 3 |
+| Notion | 12 of 12 | 3 | 2 of 3 |
+| Slack | 17 of 17 | 7 | 3 of 3 |
+| Gmail | 22 of 22 | 6 | 2 of 2 |
+| LinkedIn | 21 of 21 | 6 | 1 of 2 |
 
 A live test is either a lookup of the provider's published OAuth settings, or a fake client and code sent to its
 token endpoint. "Inconclusive" usually means the host publishes no settings. Those tests are shown but never used as support.
@@ -58,4 +58,5 @@ Checked in Chromium on 7 December 2026.
 - **Actual review times.** Wait times are what providers publish. LinkedIn publishes none, so its guide says "No date".
 - **Google's security assessment cost.** No official figure was found, so none is given.
 - **Work estimates.** Hands-on times are judgement and are labelled that way.
+- **Support replies and Composio's app.** We opened each provider's support page but sent no messages. What Composio's app covers was read from its docs, not tested with a connection.
 - **Meaning.** The script proves a quote exists. It cannot prove the guide read it correctly.

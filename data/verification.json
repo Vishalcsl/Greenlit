@@ -1,12 +1,12 @@
 {
- "checkedAt": "2026-12-07T06:13:53.934Z",
+ "checkedAt": "2026-12-07T07:10:38.834Z",
  "guides": [
   {
    "slug": "github",
    "name": "GitHub",
-   "quotes": 13,
-   "confirmed": 13,
-   "pages": 4,
+   "quotes": 15,
+   "confirmed": 15,
+   "pages": 5,
    "probes": [
     {
      "id": "T1",
@@ -25,9 +25,9 @@
   {
    "slug": "gmail",
    "name": "Gmail",
-   "quotes": 20,
-   "confirmed": 20,
-   "pages": 5,
+   "quotes": 22,
+   "confirmed": 22,
+   "pages": 6,
    "probes": [
     {
      "id": "T1",
@@ -46,9 +46,9 @@
   {
    "slug": "linear",
    "name": "Linear",
-   "quotes": 14,
-   "confirmed": 14,
-   "pages": 3,
+   "quotes": 15,
+   "confirmed": 15,
+   "pages": 4,
    "probes": [
     {
      "id": "T1",
@@ -73,9 +73,9 @@
   {
    "slug": "linkedin",
    "name": "LinkedIn",
-   "quotes": 20,
-   "confirmed": 20,
-   "pages": 5,
+   "quotes": 21,
+   "confirmed": 21,
+   "pages": 6,
    "probes": [
     {
      "id": "T1",
@@ -94,9 +94,9 @@
   {
    "slug": "notion",
    "name": "Notion",
-   "quotes": 11,
-   "confirmed": 11,
-   "pages": 2,
+   "quotes": 12,
+   "confirmed": 12,
+   "pages": 3,
    "probes": [
     {
      "id": "T1",
@@ -121,9 +121,9 @@
   {
    "slug": "slack",
    "name": "Slack",
-   "quotes": 15,
-   "confirmed": 15,
-   "pages": 5,
+   "quotes": 17,
+   "confirmed": 17,
+   "pages": 7,
    "probes": [
     {
      "id": "T1",

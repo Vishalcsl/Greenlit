@@ -289,6 +289,19 @@
    "why": "The registration docs do not mention one. We found no source that rules it out."
   }
  ],
+ "support": {
+  "team": "GitHub Support",
+  "url": "https://support.github.com/",
+  "email": "",
+  "note": "Tickets need a paid plan. On GitHub Free, ask in GitHub Community discussions.",
+  "evidence": [
+   "S14",
+   "S15"
+  ],
+  "kinds": [
+   "documented"
+  ]
+ },
  "evidence": [
   {
    "id": "S1",
@@ -296,7 +309,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "You can create and register an OAuth app under your personal account or under any organization you have administrative access to.",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S2",
@@ -304,7 +317,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "In \"Authorization callback URL\", type the callback URL of your app.",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S3",
@@ -312,7 +325,7 @@
    "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
    "quote": "Users can request owner approval for OAuth apps they'd like to use, and organization owners receive a notification of pending requests.",
    "title": "About OAuth app access restrictions - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S4",
@@ -320,7 +333,7 @@
    "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
    "quote": "When you create a new organization, OAuth app access restrictions are enabled by default.",
    "title": "About OAuth app access restrictions - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S5",
@@ -328,7 +341,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
    "quote": "In general, GitHub Apps are preferred over OAuth apps.",
    "title": "Differences between GitHub Apps and OAuth apps - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S6",
@@ -336,7 +349,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
    "quote": "OAuth apps need to request the repo scope to get access to issues, pull requests, or anything owned by the repository.",
    "title": "Differences between GitHub Apps and OAuth apps - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S7",
@@ -344,7 +357,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "You can enter up to 10 callback URLs.",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S8",
@@ -352,7 +365,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
    "quote": "The access token expires after eight hours, and the refresh token expires after six months without use.",
    "title": "Authorizing OAuth apps - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S9",
@@ -360,7 +373,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
    "quote": "The temporary code will expire after 10 minutes.",
    "title": "Authorizing OAuth apps - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S10",
@@ -368,7 +381,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "Only use information in your OAuth app that you consider public.",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S11",
@@ -376,7 +389,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "it is enabled by default. You can deselect Expire user access tokens",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S12",
@@ -384,7 +397,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens.",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "id": "S13",
@@ -392,7 +405,23 @@
    "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
    "quote": "API access to private organization resources is not available for unapproved OAuth apps.",
    "title": "About OAuth app access restrictions - GitHub Docs",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
+  },
+  {
+   "id": "S14",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/support/contacting-github-support/creating-a-support-ticket",
+   "quote": "You can use the GitHub Support portal to create a support ticket and speak to GitHub Support.",
+   "title": "Creating a support ticket - GitHub Docs",
+   "checkedAt": "2026-12-07T07:10:11.695Z"
+  },
+  {
+   "id": "S15",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/support/contacting-github-support/creating-a-support-ticket",
+   "quote": "If your account uses GitHub Free, you can speak to GitHub users and staff on the GitHub Community discussions for most issues",
+   "title": "Creating a support ticket - GitHub Docs",
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   }
  ],
  "probes": [
@@ -403,7 +432,7 @@
    "result": "No OAuth discovery document published on this host",
    "id": "T1",
    "kind": "tested",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   },
   {
    "type": "token",
@@ -415,7 +444,7 @@
    "result": "Live. A fake client and code returned HTTP 404 with error \"Not Found\".",
    "id": "T2",
    "kind": "tested",
-   "checkedAt": "2026-12-07T06:13:40.559Z"
+   "checkedAt": "2026-12-07T07:10:11.695Z"
   }
  ]
 }

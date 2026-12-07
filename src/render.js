@@ -1,4 +1,6 @@
 // Every page except the guide itself: home, live investigation, method and errors.
+import fs from 'node:fs';
+import path from 'node:path';
 import { KINDS } from './guide.js';
 import { forecast, chart, defaultPath, isoDay } from '../public/forecast.js';
 import { esc, date, plural, layout, searchForm, bar, axis, legend, SIGNAL_ICON } from './html.js';
@@ -7,12 +9,15 @@ import { icon, mark } from './icons.js';
 export { guidePage } from './guide-page.js';
 export { toMarkdown } from './text.js';
 
+/** Drop a photo in public/ under one of these names and it replaces the drawn car. */
+const HERO = ['hero.webp', 'hero.jpg', 'hero.png'].find((f) => fs.existsSync(path.join(import.meta.dirname, '../public', f))) ?? 'hero.svg';
+
 const BOARD_DAYS = 98;
 const ORDER = { clear: 0, wait: 1, unknown: 2 };
 
 /** One row per app on the same calendar, so the difference is visible before any reading. */
 function board(guides, today) {
-  const rows = guides.filter((g) => g.outcome === 'oauth').map((g) => ({ g, path: defaultPath(g), f: forecast(g, undefined, today) }))
+  const rows = guides.filter((g) => g.outcome === 'oauth').map((g) => ({ g, path: defaultPath(g), f: forecast(g, undefined, today, today) }))
     .sort((a, b) => ORDER[a.f.state] - ORDER[b.f.state] || a.f.rows.at(-1).end - b.f.rows.at(-1).end);
   const { ticks } = chart(rows[0].f, BOARD_DAYS);
   return `<div class="launches"><div class="launch-axis">${axis(ticks)}</div><ul>${rows.map(({ g, f, path }) => {
@@ -26,18 +31,17 @@ function board(guides, today) {
   }).join('')}</ul>${legend}</div>`;
 }
 
-export function homePage({ library, generated, catalog, live }) {
-  const today = isoDay(Date.now());
+export function homePage({ library, generated, catalog, live, today = isoDay(Date.now()) }) {
   return layout({
     title: 'Greenlit: know your OAuth launch date before you start',
     description: 'Pick an app. See when anyone can connect to it through your OAuth app, then follow the steps.',
     page: 'home',
-    body: `<section class="hero"><h1>Know your OAuth launch date</h1>
+    body: `<section class="hero"><div class="hero-art"><img src="/${HERO}" alt="" width="1000" height="800"></div><h1><span>Know your OAuth</span> launch date</h1>
 <p class="lede">See when real users can connect, before you build. Then follow the steps.</p>
 ${searchForm()}
 <p class="hint">${icon('agent')}${live ? `Not listed? An agent investigates it live, for any of ${catalog.apps.length} OAuth apps or a web address.` : 'Not listed? We collect the evidence live. A full guide for a new app needs an API key on this server.'}</p></section>
-<section id="board" aria-labelledby="board-h"><div class="section-head"><h2 id="board-h">If you started today</h2><p>When anyone can connect, on the path shown. Open one to change it.</p></div>${board(library, today)}</section>
-${generated.length ? `<section aria-labelledby="gen-h"><div class="section-head"><h2 id="gen-h">Looked up here</h2><p>Checked by code, not by a person.</p></div><ul class="chips">${generated.slice(0, 12).map((g) => `<li><a href="/g/${esc(g.slug)}">${mark(g.slug, esc(g.name[0]))}<b>${esc(g.name)}</b><small>${g.outcome === 'oauth' ? esc(forecast(g, undefined, today).short) : g.outcome === 'no_oauth' ? 'No OAuth' : 'Evidence only'}</small></a></li>`).join('')}</ul></section>` : ''}`,
+<section id="board" class="grid-band" data-day="${today}" aria-labelledby="board-h"><div class="section-head"><h2 id="board-h">If you started today</h2><p>When anyone can connect, on the path shown. Open one to change it.</p></div>${board(library, today)}</section>
+${generated.length ? `<section class="lookups" aria-labelledby="gen-h"><div class="section-head"><h2 id="gen-h">Looked up here</h2><p>Checked by code, not by a person.</p></div><ul class="chips">${generated.slice(0, 12).map((g) => `<li><a href="/g/${esc(g.slug)}">${mark(g.slug, esc(g.name[0]))}<b>${esc(g.name)}</b><small>${g.outcome === 'oauth' ? esc(forecast(g, undefined, today, today).short) : g.outcome === 'no_oauth' ? 'No OAuth' : 'Evidence only'}</small></a></li>`).join('')}</ul></section>` : ''}`,
   });
 }
 

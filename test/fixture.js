@@ -12,5 +12,6 @@ export const draft = () => ({
   decision: null,
   steps: [step('Write the callback', 'self', 'agent'), step('Create the app', 'self', 'you'), step('Wait for review', 'public', 'provider')],
   requirements: [], gotchas: [], blockers: [], unknowns: [{ question: 'What fails review?', why: 'To prepare.' }],
+  support: { team: 'Acme help', url: 'https://example.com/help', email: '', note: '', evidence: ['S1'] },
   evidence: [{ id: 'S1', kind: 'documented', url: URL_A, quote: 'Review takes 5 business days on average.' }],
 });

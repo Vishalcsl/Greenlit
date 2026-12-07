@@ -1,6 +1,6 @@
 // The plain-text versions of a guide: Markdown, the coding-agent brief, and messages to the provider.
 import { DIFFICULTY, OWNERS, MILESTONES, KINDS, formatMinutes, formatDays } from './guide.js';
-import { pathFor } from '../public/forecast.js';
+import { pathFor, versus, isoDay, TRADE_OFF } from '../public/forecast.js';
 import { date, plural } from './html.js';
 
 export function provenance(g) {
@@ -22,7 +22,7 @@ We are building [your product], an AI agent that lets users connect their own ${
 
 Before we apply, could you confirm:
 
-${g.unknowns.map((u, i) => `${i + 1}. ${u.question}`).join('\n')}
+${(g.unknowns.length ? g.unknowns : [{ question: 'Do we need your approval before people outside our own account can connect, and how long does it take?' }]).map((u, i) => `${i + 1}. ${u.question}`).join('\n')}
 
 Our app name is [app name] and our client ID is [client ID].
 
@@ -74,7 +74,13 @@ export function toMarkdown(g, { url, managed }) {
   if (g.outcome === 'oauth') {
     const rows = g.milestones.map((m) => `| ${MILESTONES[m.id].title} | ${formatMinutes(m.handsOnMinutes)} | ${formatDays(m.waitDays)} | ${m.note.replace(/\|/g, '/')}${cite(m)} |`);
     out.push(`\n**Difficulty:** ${DIFFICULTY[g.difficulty].label}\n\n| Milestone | Your work (estimate) | Waiting | Notes |\n|---|---|---|---|\n${rows.join('\n')}\n`);
-    if (managed) out.push(`\nComposio’s directory lists a ready-made OAuth app for ${g.name}, which you can start on while you set up your own.\n`);
+    if (managed?.ready) {
+      out.push(bullets('Composio’s ready-made app or your own', g.decision?.options ?? [null], (o, i) => {
+        const v = versus(g, i, isoDay(Date.now()), isoDay(Date.now()), managed.paths?.[i]);
+        return `${o ? `**${o.label}:** ` : ''}${v.title}. ${v.note}`;
+      }));
+      out.push(`\n${TRADE_OFF} ${managed.url}\n`);
+    }
   }
   if (g.decision) out.push(bullets(`The choice that changes your timeline: ${g.decision.question}`, g.decision.options, (o, i) => `**${o.label}:** ${o.effect}${cite(o)} ${planLine(i)}`));
   out.push(bullets('Have this ready', g.requirements, (x) => x.text + cite(x)));
@@ -83,6 +89,7 @@ export function toMarkdown(g, { url, managed }) {
   out.push(bullets('If you get stuck', g.blockers, (x) => `**${x.symptom}:** ${x.action}${cite(x)}`));
   out.push(bullets('What the docs say', g.findings ?? [], (f) => `**${f.topic}:** "${f.quote}" (${f.url})`));
   out.push(bullets('What we could not confirm', g.unknowns, (u) => `**${u.question}** ${u.why}`));
+  if (g.support) out.push(`\n## Who to ask\n\n${g.support.team}: ${[g.support.email, g.support.url].filter(Boolean).join(' or ')}. ${g.support.note}${cite(g.support)}\n`);
   out.push(bullets('Tests we ran', g.probes, (p) => `**${p.id}** ${p.target}: ${p.result}${p.ok ? '' : ' (inconclusive)'}`));
   out.push(bullets('Sources', g.evidence, (e) => `**${e.id}** "${e.quote}" (${e.url}, checked ${date(e.checkedAt)})`));
   return out.join('');

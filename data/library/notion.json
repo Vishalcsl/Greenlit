@@ -297,6 +297,18 @@
    "why": "The docs say review is not required. They do not describe limits for unlisted integrations on the pages we read."
   }
  ],
+ "support": {
+  "team": "Notion support",
+  "url": "https://www.notion.com/help",
+  "email": "",
+  "note": "Choose “Chat with us” on the page that opens.",
+  "evidence": [
+   "S12"
+  ],
+  "kinds": [
+   "documented"
+  ]
+ },
  "evidence": [
   {
    "id": "S1",
@@ -304,7 +316,7 @@
    "url": "https://developers.notion.com/guides/authorization/overview",
    "quote": "An OAuth integration can be installed in any Notion workspace within its installation scope",
    "title": "Notion API authorization",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "id": "S2",
@@ -312,7 +324,7 @@
    "url": "https://developers.notion.com/guides/authorization/overview",
    "quote": "You can start authorization as soon as you configure the integration’s client credentials and redirect URI; Marketplace submission or review is not required.",
    "title": "Notion API authorization",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "id": "S3",
@@ -320,7 +332,7 @@
    "url": "https://developers.notion.com/guides/authorization/overview",
    "quote": "Users can select which pages to give the connection access to, including both private and public pages available to them.",
    "title": "Notion API authorization",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "id": "S4",
@@ -328,7 +340,7 @@
    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
    "quote": "After submission, expect to hear back from our team within 5-10 business days via email.",
    "title": "List your connection on the Notion Marketplace",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "id": "S5",
@@ -336,7 +348,7 @@
    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
    "quote": "Only public connections with an installation scope of Any workspace can be listed on the Marketplace.",
    "title": "List your connection on the Notion Marketplace",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "id": "S6",
@@ -344,7 +356,7 @@
    "url": "https://developers.notion.com/guides/authorization/overview",
    "quote": "This can’t be changed after creation.",
    "title": "Notion API authorization",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "id": "S7",
@@ -352,7 +364,7 @@
    "url": "https://developers.notion.com/guides/authorization/overview",
    "quote": "The request is authorized using HTTP Basic Authentication.",
    "title": "Notion API authorization",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "id": "S8",
@@ -360,7 +372,7 @@
    "url": "https://developers.notion.com/guides/authorization/overview",
    "quote": "If the user denies access, they are redirected to the redirect_uri with an error query parameter.",
    "title": "Notion API authorization",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "id": "S9",
@@ -368,7 +380,7 @@
    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
    "quote": "You can’t edit a listing while its submission is waiting for review.",
    "title": "List your connection on the Notion Marketplace",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "id": "S10",
@@ -376,7 +388,7 @@
    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
    "quote": "Listing images and logo",
    "title": "List your connection on the Notion Marketplace",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "id": "S11",
@@ -384,7 +396,15 @@
    "url": "https://developers.notion.com/guides/authorization/overview",
    "quote": "including your redirect URI(s) under the OAuth configuration section",
    "title": "Notion API authorization",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
+  },
+  {
+   "id": "S12",
+   "kind": "documented",
+   "url": "https://www.notion.com/help",
+   "quote": "Reach out to Notion support",
+   "title": "Help, Support, and Documentation for Notion",
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   }
  ],
  "probes": [
@@ -395,7 +415,7 @@
    "result": "No OAuth discovery document published on this host",
    "id": "T1",
    "kind": "tested",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "type": "discovery",
@@ -407,7 +427,7 @@
    "tokenEndpoint": "https://mcp.notion.com/token",
    "id": "T2",
    "kind": "tested",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   },
   {
    "type": "token",
@@ -419,7 +439,7 @@
    "result": "Live. A fake client and code returned HTTP 401 with error \"invalid_client\".",
    "id": "T3",
    "kind": "tested",
-   "checkedAt": "2026-12-07T06:13:51.189Z"
+   "checkedAt": "2026-12-07T07:10:30.873Z"
   }
  ]
 }

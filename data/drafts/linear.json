@@ -225,6 +225,15 @@
    "why": "The docs show a setting, not a review step. They do not explicitly say there is none."
   }
  ],
+ "support": {
+  "team": "Linear support",
+  "url": "https://linear.app/contact/support",
+  "email": "support@linear.app",
+  "note": "Email works without a login. Logging in gets a faster answer.",
+  "evidence": [
+   "S15"
+  ]
+ },
  "evidence": [
   {
    "id": "S1",
@@ -309,6 +318,12 @@
    "kind": "documented",
    "url": "https://linear.app/developers/oauth-2-0-authentication",
    "quote": "retry with the same refresh token within 30 minutes of the original successful refresh to recover the replacement credentials."
+  },
+  {
+   "id": "S15",
+   "kind": "documented",
+   "url": "https://linear.app/contact/support",
+   "quote": "You can also email us at support@linear.app"
   }
  ]
 }

@@ -1,12 +1,13 @@
 // Search suggestions: finished guides first, then the app directory. The form works without this.
-import { say, el } from './ui.js';
+import { say, el, localDay } from './ui.js';
 
 const input = document.getElementById('q');
 const list = document.getElementById('q-list');
 if (input && list) {
   let apps = null;
+  let loaded = '';
   let active = -1;
-  const load = async () => { apps ??= fetch('/apps.json').then((r) => r.json()).catch(() => []); return apps; };
+  const load = async () => { if (loaded !== localDay()) { apps = null; loaded = localDay(); } apps ??= fetch(`/apps.json?today=${loaded}`).then((r) => r.json()).catch(() => []); return apps; };
   const options = () => [...list.children];
   const href = (a) => (a.slug ? `/g/${a.slug}` : `/new?q=${encodeURIComponent(a.name)}`);
 

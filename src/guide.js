@@ -33,7 +33,7 @@ export const GUIDE_SCHEMA = obj({
   milestones: list(obj({
     id: { type: 'string', enum: Object.keys(MILESTONES) },
     handsOnMinutes: { type: 'array', items: { type: 'number' }, description: '[low, high] minutes of work to reach this milestone from the previous one' },
-    waitDays: { anyOf: [{ type: 'array', items: { type: 'number' } }, { type: 'null' }], description: '[low, high] calendar days waiting on the provider. [0,0] if the source shows no approval. null if no source states it. Never guess.' },
+    waitDays: { anyOf: [{ type: 'array', items: { type: 'number' } }, { type: 'null' }], description: '[low, high] calendar days waiting on the provider. [0,0] if the provider’s setup guide reaches this point with no approval step. null if there is a review but no source states its length. Never guess.' },
     note: str('What you can do at this point, and the limit you will hit. Under 40 words.'),
     evidence: ids,
   }), 'Exactly three: self, pilot, public'),
@@ -60,6 +60,13 @@ export const GUIDE_SCHEMA = obj({
   gotchas: list(obj({ title: str('Under 10 words'), detail: str('What happens and how to avoid it. Under 50 words.'), evidence: ids }), 'Limits, irreversible choices, token expiry, hidden costs'),
   blockers: list(obj({ symptom: str('What the developer sees'), action: str('What to do next'), evidence: ids })),
   unknowns: list(obj({ question: str('A question phrased to the provider that the sources do not answer'), why: str('Why it matters to the plan') })),
+  support: { anyOf: [obj({
+    team: str('The provider’s team that answers developers, e.g. Slack Developer Support'),
+    url: str('Their contact form or support page'),
+    email: str('Only if a quote you cite contains this exact address. Otherwise empty string.'),
+    note: str('What to pick or know when you get there. Under 25 words, or empty string.'),
+    evidence: ids,
+  }), { type: 'null' }], description: 'Where a developer asks the provider a question about their app. null if no page you opened says. Never guess an address.' },
   evidence: list(obj({
     id: str('S1, S2, …'),
     kind: { type: 'string', enum: ['documented', 'reported'], description: 'documented: the provider’s own page. reported: forum, blog or third party.' },
@@ -111,7 +118,7 @@ export function quoteOnPage(quote, pageText) {
   return q.length >= 20 && normalise(pageText).includes(q);
 }
 
-const COMMUNITY = /(^|\.)(reddit\.com|news\.ycombinator\.com|stackoverflow\.com|stackexchange\.com|medium\.com|dev\.to|groups\.google\.com|hackernoon\.com|quora\.com|x\.com|twitter\.com|substack\.com)$/i;
+const COMMUNITY = /^(forums?|community|discuss|discourse)\.|(^|\.)(reddit\.com|news\.ycombinator\.com|stackoverflow\.com|stackexchange\.com|medium\.com|dev\.to|groups\.google\.com|hackernoon\.com|quora\.com|x\.com|twitter\.com|substack\.com)$/i;
 const safeUrl = (u) => { try { return parsePublicUrl(u).href; } catch { return ''; } };
 const pageKey = (u) => { try { const x = new URL(u); x.hash = ''; return x.href.replace(/\/$/, ''); } catch { return u; } };
 
@@ -155,6 +162,13 @@ export function finaliseGuide(raw, { pages, probes = [], checkedAt = new Date().
   const sourced = (x) => x.kinds.some((k) => k === 'documented' || k === 'reported');
   const milestones = raw.milestones.map((m) => { const s = support(m); return { ...s, waitDays: sourced(s) ? s.waitDays : null }; });
   const option = (o) => { const s = support(o); return { ...s, ...(o.plan && { plan: o.plan.map((p) => ({ ...p, waitDays: sourced(s) ? p.waitDays : null })) }) }; };
+  // A wrong contact wastes days, so one without a source is dropped, and an address must be in the quote itself.
+  const contact = (c) => {
+    const s = c && support(c);
+    if (!s || !sourced(s) || !safeUrl(s.url)) return null;
+    const quoted = s.evidence.some((id) => good.get(id).quote?.toLowerCase().includes(s.email.toLowerCase()));
+    return { ...s, url: safeUrl(s.url), email: /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(s.email) && quoted ? s.email : '' };
+  };
   const guide = {
     ...raw,
     startUrl: safeUrl(raw.startUrl),
@@ -164,6 +178,7 @@ export function finaliseGuide(raw, { pages, probes = [], checkedAt = new Date().
     requirements: raw.requirements.map(support),
     gotchas: raw.gotchas.map(support),
     blockers: raw.blockers.map(support),
+    support: contact(raw.support),
     evidence: checked.filter((e) => e.verified).map(({ problem, verified, ...e }) => ({ ...e, checkedAt })),
     probes: tests,
   };

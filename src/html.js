@@ -18,23 +18,25 @@ export function layout({ title, description, body, page = '' }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#131315">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/orbitron.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" type="module"></script>
 </head>
 <body data-page="${page}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><circle cx="16" cy="16" r="7"/></svg>Greenlit</a>
-<nav aria-label="Main"><a href="/#board">Guides</a><a href="/method">How we check</a></nav></header>
+<nav aria-label="Main"><a href="/#board">Guides</a><a class="pill" href="/method">How we check${icon('next')}</a></nav></header>
 <main id="main" tabindex="-1">${body}</main>
 <footer class="foot">Providers change their rules. Confirm anything that decides your launch date.</footer>
-<svg class="defs" aria-hidden="true"><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-base" width="7" height="7"/><rect class="hatch-line" width="3" height="7"/></pattern></defs></svg>
+<svg class="defs" aria-hidden="true"><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-base" width="7" height="7"/><rect class="hatch-line" width="3" height="7"/></pattern><pattern id="led-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="2" fill="#fff"/></pattern><mask id="led" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="url(#led-dots)"/></mask></defs></svg>
 <p id="say" class="sr" role="status"></p>
 </body>
 </html>`;

@@ -8,7 +8,7 @@ services:
     startCommand: npm start
     healthCheckPath: /healthz
     envVars:
-      - key: ANTHROPIC_API_KEY
+      - key: OPENAI_API_KEY
         sync: false # entered in the dashboard, never in the repository
       - key: NODE_VERSION
         value: "24"

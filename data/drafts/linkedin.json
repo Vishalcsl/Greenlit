@@ -315,6 +315,15 @@
    "why": "Ask before applying, because a rejected app cannot reapply."
   }
  ],
+ "support": {
+  "team": "LinkedIn Developer Support",
+  "url": "https://www.linkedin.com/help/linkedin/ask/dsapi",
+  "email": "",
+  "note": "Enter your client ID and choose Developer Support as the form type.",
+  "evidence": [
+   "S21"
+  ]
+ },
  "evidence": [
   {
    "id": "S1",
@@ -435,6 +444,12 @@
    "kind": "documented",
    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
    "quote": "the authorization code has a 30-minute lifespan"
+  },
+  {
+   "id": "S21",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide",
+   "quote": "In the Form Type field, select Developer Support"
   }
  ]
 }

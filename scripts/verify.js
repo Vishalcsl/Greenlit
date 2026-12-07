@@ -26,7 +26,7 @@ for (const file of files) {
   const { guide, rejected } = finaliseGuide(raw, { pages, probes });
 
   const usable = new Set([...guide.evidence, ...guide.probes.filter((p) => p.ok)].map((e) => e.id));
-  const items = [...raw.milestones, ...(raw.decision?.options ?? []), ...raw.steps, ...raw.requirements, ...raw.gotchas, ...raw.blockers];
+  const items = [...raw.milestones, ...(raw.decision?.options ?? []), ...raw.steps, ...raw.requirements, ...raw.gotchas, ...raw.blockers, ...(raw.support ? [raw.support] : [])];
   const cited = new Set(items.flatMap((x) => x.evidence));
   const dangling = [...cited].filter((id) => !usable.has(id) && !rejected.some((r) => r.id === id));
   const unused = raw.evidence.filter((e) => !cited.has(e.id)).map((e) => e.id);

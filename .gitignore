@@ -8,3 +8,6 @@ data/generated/*
 .claude/
 .impeccable/
 .taste-skill/
+
+# The full-size original. The site serves hero.webp.
+public/hero.png

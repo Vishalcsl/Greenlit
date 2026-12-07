@@ -46,6 +46,8 @@ function clock(start) {
   };
 }
 export const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
+/** The visitor's own date, if it can be one: time zones are never more than a day from the server. */
+export const visitorDay = (asked, now = Date.now()) => (/^\d{4}-\d\d-\d\d$/.test(asked ?? '') && [-DAY, 0, DAY].some((d) => isoDay(now + d) === asked) ? asked : isoDay(now));
 export const formatDate = (t, year = false) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(year && { year: 'numeric' }), timeZone: 'UTC' });
 
 /** The option whose plan is the guide's own milestones is the one to show first. */
@@ -98,7 +100,53 @@ export function forecast(guide, index, startIso, todayIso = isoDay(Date.now())) 
   let short = last.id === 'public' ? last.when : `${last.when}, limited`;
   if (last.id === 'self') { title = 'This path stops at your own account'; detail = 'We found no open route to take it further.'; short = 'Stops at you'; }
   else if (lost) { title = 'No launch date yet'; detail = `We found no published review time. Your own account works ${rows[0].end === start ? on(start) : `by ${formatDate(rows[0].end)}`}.`; short = 'No date'; }
-  return { state, title, detail, short, rows, steps, start };
+  return { state, title, detail, short, rows, steps, start, isToday: startIso === todayIso };
+}
+
+export const TRADE_OFF = 'You can start on Composio’s app and build yours alongside. Users reconnect once when you switch.';
+/**
+ * What Composio's ready-made app saves on this path. Their docs say you connect right away and skip registration and review,
+ * so the saving is everything the forecast counts for your own app. `known` is what we read about this path, if anything.
+ */
+export function versus(guide, index, startIso, todayIso, known) {
+  const f = forecast(guide, index, startIso, todayIso);
+  const reached = f.rows.filter((r) => r.reached);
+  const last = reached.at(-1);
+  const minutes = reached.reduce((t, r) => [t[0] + r.work[0], t[1] + r.work[1]], [0, 0]);
+  const waits = reached.map((r) => r.wait);
+  const open = !waits.every(Boolean);
+  const review = open ? 'No published time' : formatDays(waits.reduce((t, w) => [t[0] + w[0], t[1] + w[1]], [0, 0]));
+  const days = Math.round((last.end - f.start) / DAY);
+  const covers = known?.covers ?? last.id !== 'self';
+  const title = !covers ? 'This path needs your own app'
+    : open ? 'Skip a review with no end date'
+      : days > 0 ? `Start up to ${formatDays([days, days]).toLowerCase()} sooner` : `Save up to ${minutes[1] > 90 ? `${Math.ceil(minutes[1] / 60)} hours` : `${minutes[1]} minutes`} of setup`;
+  // The race on the two signals: how long your own app takes, in the unit that fits.
+  const day = (t) => Math.round((t - f.start) / DAY);
+  const race = open || last.id === 'self' ? { unit: '', total: 0, stuck: open ? 'No end date published' : 'Stops at your own account' }
+    : days > 0 ? { unit: 'day', total: days, phases: reached.flatMap((r) => [{ until: day(r.workEnd), who: 'you' }, { until: day(r.end), who: 'provider' }]) }
+      : minutes[1] > 90 ? { unit: 'hour', total: Math.ceil(minutes[1] / 60) } : { unit: 'minute', total: minutes[1] };
+  return {
+    covers, title, race, start: f.start, isToday: f.isToday, name: guide.name,
+    note: known?.note ?? (covers ? 'Check that its permissions cover what you need before you rely on it.' : 'We found no open route for this path.'),
+    own: { when: last.id === 'self' ? 'Only you' : last.when, work: formatMinutes(minutes), review },
+    managed: covers ? { when: startIso === todayIso ? 'Today' : formatDate(f.start), work: 'No app to set up', review: review === 'None' ? 'None' : 'Skipped' } : {},
+  };
+}
+
+/** What both signals show after `value` days, hours or minutes. */
+export function signalAt(v, value) {
+  const { unit, total, stuck, phases = [] } = v.race;
+  const left = Math.ceil(total - value);
+  const count = (n) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+  const provider = phases.find((p) => p.until > value)?.who === 'provider';
+  return {
+    at: unit === 'day' ? (value ? `${formatDate(addDays(v.start, value))}, day ${value}` : v.isToday ? 'Today' : formatDate(v.start)) : unit ? (value ? `After ${count(value)} of work` : 'At the start') : '',
+    managed: v.covers ? { state: 'clear', text: 'GO', say: value ? `Open for ${count(value)}` : 'Users can connect' } : { state: 'off', text: 'NO', say: 'Does not cover this path' },
+    own: stuck ? { state: 'unknown', text: '?', say: stuck }
+      : left > 0 ? { state: 'wait', text: String(left), say: `${unit}${left === 1 ? '' : 's'} left. ${provider ? `${v.name} is reviewing` : 'You are building'}` }
+        : { state: 'clear', text: 'GO', say: 'Users can connect' },
+  };
 }
 
 /** Bar positions as percentages of a shared axis. SVG accepts these directly, so no inline styles are needed. */
@@ -113,6 +161,6 @@ export function chart(f, days = Math.max(14, Math.ceil((((f.rows.filter((r) => r
   });
   const step = days <= 21 ? 7 : days <= 70 ? 14 : 28;
   const ticks = [];
-  for (let d = 0; d <= days * 0.82; d += step) ticks.push({ x: (d / days) * 100, label: formatDate(addDays(f.start, d)) });
+  for (let d = 0; d <= days * 0.82; d += step) ticks.push({ x: (d / days) * 100, label: !d && f.isToday ? 'Today' : formatDate(addDays(f.start, d)) });
   return { bars, ticks, days };
 }

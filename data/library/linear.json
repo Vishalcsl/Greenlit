@@ -281,6 +281,18 @@
    "why": "The docs show a setting, not a review step. They do not explicitly say there is none."
   }
  ],
+ "support": {
+  "team": "Linear support",
+  "url": "https://linear.app/contact/support",
+  "email": "support@linear.app",
+  "note": "Email works without a login. Logging in gets a faster answer.",
+  "evidence": [
+   "S15"
+  ],
+  "kinds": [
+   "documented"
+  ]
+ },
  "evidence": [
   {
    "id": "S1",
@@ -288,7 +300,7 @@
    "url": "https://linear.app/developers/oauth-app-manifests",
    "quote": "OAuth app manifests let developers define a Linear OAuth app as structured data instead of filling the form manually.",
    "title": "OAuth application manifests – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S2",
@@ -296,7 +308,7 @@
    "url": "https://linear.app/developers/oauth-app-manifests",
    "quote": "Use URL parameters when you want to send someone directly to a pre-filled app setup page.",
    "title": "OAuth application manifests – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S3",
@@ -304,7 +316,7 @@
    "url": "https://linear.app/developers/oauth-app-manifests",
    "quote": "Whether the app should be available only in the current workspace or installable by other workspaces.",
    "title": "OAuth application manifests – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S4",
@@ -312,7 +324,7 @@
    "url": "https://linear.app/developers/oauth-app-manifests",
    "quote": "Allowed values: private, public Default: private",
    "title": "OAuth application manifests – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S5",
@@ -320,7 +332,7 @@
    "url": "https://linear.app/developers/integration-directory",
    "quote": "You can also build your own integrations and submit them to the directory.",
    "title": "Integration Directory – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S6",
@@ -328,7 +340,7 @@
    "url": "https://linear.app/developers/oauth-2-0-authentication",
    "quote": "Resources are created as the user who authorized the application.",
    "title": "OAuth 2.0 authentication – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S7",
@@ -336,7 +348,7 @@
    "url": "https://linear.app/developers/oauth-2-0-authentication",
    "quote": "Resources are created as the application. Use this for agents and service accounts.",
    "title": "OAuth 2.0 authentication – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S8",
@@ -344,7 +356,7 @@
    "url": "https://linear.app/developers/oauth-2-0-authentication",
    "quote": "It is highly recommended you create a workspace for the purpose of managing the OAuth2 Application, as each admin user will have access.",
    "title": "OAuth 2.0 authentication – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S9",
@@ -352,7 +364,7 @@
    "url": "https://linear.app/developers/oauth-2-0-authentication",
    "quote": "If your application only needs to create comments, use a more targeted scope",
    "title": "OAuth 2.0 authentication – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S10",
@@ -360,7 +372,7 @@
    "url": "https://linear.app/developers/oauth-2-0-authentication",
    "quote": "The access token is valid for 24 hours and will need to be refreshed when it expires.",
    "title": "OAuth 2.0 authentication – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S11",
@@ -368,7 +380,7 @@
    "url": "https://linear.app/developers/oauth-2-0-authentication",
    "quote": "Save the returned credentials together and coordinate refreshes across processes sharing an authorization.",
    "title": "OAuth 2.0 authentication – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S12",
@@ -376,7 +388,7 @@
    "url": "https://linear.app/developers/oauth-2-0-authentication",
    "quote": "Each refresh token expires 30 days after issuance.",
    "title": "OAuth 2.0 authentication – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S13",
@@ -384,7 +396,7 @@
    "url": "https://linear.app/developers/oauth-2-0-authentication",
    "quote": "All OAuth2 applications were migrated to the new refresh token system on April 1, 2026.",
    "title": "OAuth 2.0 authentication – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "id": "S14",
@@ -392,7 +404,15 @@
    "url": "https://linear.app/developers/oauth-2-0-authentication",
    "quote": "retry with the same refresh token within 30 minutes of the original successful refresh to recover the replacement credentials.",
    "title": "OAuth 2.0 authentication – Linear Developers",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
+  },
+  {
+   "id": "S15",
+   "kind": "documented",
+   "url": "https://linear.app/contact/support",
+   "quote": "You can also email us at support@linear.app",
+   "title": "Contact support – Linear",
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   }
  ],
  "probes": [
@@ -406,7 +426,7 @@
    "tokenEndpoint": "https://api.linear.app/oauth/token",
    "id": "T1",
    "kind": "tested",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "type": "discovery",
@@ -418,7 +438,7 @@
    "tokenEndpoint": "https://mcp.linear.app/token",
    "id": "T2",
    "kind": "tested",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   },
   {
    "type": "token",
@@ -430,7 +450,7 @@
    "result": "Live. A fake client and code returned HTTP 400 with error \"invalid_client\".",
    "id": "T3",
    "kind": "tested",
-   "checkedAt": "2026-12-07T06:13:46.346Z"
+   "checkedAt": "2026-12-07T07:10:25.904Z"
   }
  ]
 }

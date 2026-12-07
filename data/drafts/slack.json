@@ -338,6 +338,16 @@
    "why": "Only upper limits are published."
   }
  ],
+ "support": {
+  "team": "Slack Developer Support",
+  "url": "https://my.slack.com/help/requests/new",
+  "email": "support@slack.com",
+  "note": "Their support page works too. Sign in there if you can.",
+  "evidence": [
+   "S16",
+   "S17"
+  ]
+ },
  "evidence": [
   {
    "id": "S1",
@@ -428,6 +438,18 @@
    "kind": "documented",
    "url": "https://docs.slack.dev/app-management/distribution/",
    "quote": "Other workspaces may only allow the installation of apps officially listed in the Slack Marketplace."
+  },
+  {
+   "id": "S16",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/developer-support/",
+   "quote": "you can reach our dedicated Developer Support team through our handy support system"
+  },
+  {
+   "id": "S17",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/tools/node-slack-sdk/",
+   "quote": "Email our developer support team: support@slack.com"
   }
  ]
 }

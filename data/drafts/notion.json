@@ -237,6 +237,15 @@
    "why": "The docs say review is not required. They do not describe limits for unlisted integrations on the pages we read."
   }
  ],
+ "support": {
+  "team": "Notion support",
+  "url": "https://www.notion.com/help",
+  "email": "",
+  "note": "Choose “Chat with us” on the page that opens.",
+  "evidence": [
+   "S12"
+  ]
+ },
  "evidence": [
   {
    "id": "S1",
@@ -303,6 +312,12 @@
    "kind": "documented",
    "url": "https://developers.notion.com/guides/authorization/overview",
    "quote": "including your redirect URI(s) under the OAuth configuration section"
+  },
+  {
+   "id": "S12",
+   "kind": "documented",
+   "url": "https://www.notion.com/help",
+   "quote": "Reach out to Notion support"
   }
  ]
 }

@@ -29,6 +29,10 @@ test('library guides open by name or website and can be shared', async (t) => {
   for (const slug of ['github', 'linear', 'notion', 'slack', 'gmail', 'linkedin']) {
     const html = await (await get(`/g/${slug}`)).text();
     for (const part of ['Your own account', 'Pilot users', 'Anyone', 'Agent can do it', 'You take over']) assert.ok(html.includes(part), `${slug}: ${part}`);
+    for (const part of ['popovertarget="contact"', 'Open their support page', 'Composio’s app', 'Start over']) assert.ok(html.includes(part), `${slug}: ${part}`);
+    const { support } = await (await get(`/g/${slug}.json`)).json();
+    assert.ok(html.includes(support.email ? `mailto:${support.email}?` : 'We found no published email'), `${slug}: where the message goes`);
+    assert.doesNotMatch(html, /Researched with an AI agent/);
     assert.equal((await get(`/g/${slug}.md`)).status, 200);
     assert.equal((await (await get(`/g/${slug}.json`)).json()).slug, slug);
   }
