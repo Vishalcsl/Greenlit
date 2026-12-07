@@ -65,18 +65,18 @@
   }
  ],
  "decision": {
-  "question": "Should your agent act as the user or as itself?",
+  "question": "How should your agent act?",
   "options": [
    {
-    "label": "actor=user (default)",
-    "effect": "Issues and comments appear as the person who connected. Each user authorises for themselves.",
+    "label": "As the connected user",
+    "effect": "actor=user, the default. Issues and comments appear as that person.",
     "evidence": [
      "S6"
     ]
    },
    {
-    "label": "actor=app",
-    "effect": "Work appears under your app’s name. Linear recommends this for agents and service accounts.",
+    "label": "Under its own name",
+    "effect": "actor=app. Linear recommends this for agents and service accounts.",
     "evidence": [
      "S7"
     ]

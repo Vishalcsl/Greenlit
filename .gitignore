@@ -7,3 +7,4 @@ data/generated/*
 *.docx
 .claude/
 .impeccable/
+.taste-skill/

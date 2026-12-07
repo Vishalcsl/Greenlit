@@ -59,7 +59,7 @@
     0,
     84
    ],
-   "note": "Marketplace review: up to 10 business days, then up to 10 weeks. You must already have real usage before applying.",
+   "note": "Marketplace review: up to 10 business days, then up to 10 weeks. You need real users before you apply, and the time to win them is not counted here.",
    "evidence": [
     "S6",
     "S7"
@@ -70,20 +70,52 @@
   }
  ],
  "decision": {
-  "question": "Does your agent need to read channel history?",
+  "question": "What does your agent do in Slack?",
   "options": [
    {
-    "label": "No: it posts, or replies when mentioned",
+    "label": "Posts or replies only",
     "effect": "Unlisted distribution may be enough. The tightened limits target two methods: conversations.history and conversations.replies.",
     "evidence": [
-     "S8"
+     "S8",
+     "S3",
+     "S4"
+    ],
+    "plan": [
+     {
+      "id": "pilot",
+      "handsOnMinutes": [
+       60,
+       180
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "public",
+      "handsOnMinutes": [
+       0,
+       0
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     }
+    ],
+    "skipSteps": [
+     4,
+     5,
+     6,
+     7
     ],
     "kinds": [
      "documented"
     ]
    },
    {
-    "label": "Yes: it summarises or searches channels",
+    "label": "Reads channel history",
     "effect": "Plan for the Marketplace from day one. At 15 messages a minute, a busy channel cannot be read in useful time.",
     "evidence": [
      "S5"
@@ -93,10 +125,42 @@
     ]
    },
    {
-    "label": "It is only for your own company",
+    "label": "Serves only my company",
     "effect": "Internal customer-built apps keep the higher limits.",
     "evidence": [
      "S9"
+    ],
+    "plan": [
+     {
+      "id": "pilot",
+      "handsOnMinutes": [
+       0,
+       0
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "public",
+      "handsOnMinutes": [
+       0,
+       0
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     }
+    ],
+    "endsAt": "pilot",
+    "skipSteps": [
+     3,
+     4,
+     5,
+     6,
+     7
     ],
     "kinds": [
      "documented"
@@ -354,7 +418,7 @@
    "url": "https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests/",
    "quote": "If you want to share your manifest as a link, you can use the following URL pattern:",
    "title": "Configuring apps with app manifests | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S2",
@@ -362,7 +426,7 @@
    "url": "https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests/",
    "quote": "the URL will direct users right into the app creation flow.",
    "title": "Configuring apps with app manifests | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S3",
@@ -370,7 +434,7 @@
    "url": "https://docs.slack.dev/app-management/distribution/",
    "quote": "Click Activate Public Distribution.",
    "title": "App lifecycle & distribution | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S4",
@@ -378,7 +442,7 @@
    "url": "https://docs.slack.dev/app-management/distribution/",
    "quote": "Slack apps open to installation by other workspaces have additional security requirements. Your app must support SSL for all of the following URLs:",
    "title": "App lifecycle & distribution | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S5",
@@ -386,7 +450,7 @@
    "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps/",
    "quote": "will be limited to 1 request per minute, unless they are approved for the Slack Marketplace. The maximum and default for the limit parameter has been reduced to 15 objects.",
    "title": "Rate limit changes for non-Marketplace apps | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S6",
@@ -394,7 +458,7 @@
    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
    "quote": "the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions",
    "title": "Slack Marketplace review process | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S7",
@@ -402,7 +466,7 @@
    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
    "quote": "are installed on less than 10 active workspaces and have less than 20 monthly active users.",
    "title": "Submission guidelines and requirements | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S8",
@@ -410,7 +474,7 @@
    "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps/",
    "quote": "We're making targeted rate limit changes to two specific Web API methods",
    "title": "Rate limit changes for non-Marketplace apps | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S9",
@@ -418,7 +482,7 @@
    "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps/",
    "quote": "Internal customer-built applications are not impacted by these changes.",
    "title": "Rate limit changes for non-Marketplace apps | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S10",
@@ -426,7 +490,7 @@
    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
    "quote": "unnecessarily request a large number of scopes when there is a less permissive option.",
    "title": "Submission guidelines and requirements | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S11",
@@ -434,7 +498,7 @@
    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
    "quote": "your place in the queue is reset each time you resubmit.",
    "title": "Slack Marketplace review process | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S12",
@@ -442,7 +506,7 @@
    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
    "quote": "are in private beta, still being built, or have not been fully tested.",
    "title": "Submission guidelines and requirements | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S13",
@@ -450,7 +514,7 @@
    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
    "quote": "use Slack data to train Large Language Models (LLMs).",
    "title": "Submission guidelines and requirements | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S14",
@@ -458,7 +522,7 @@
    "url": "https://docs.slack.dev/app-management/distribution/",
    "quote": "This will remove the app from any workspaces that have installed it, aside from the original associated workspace.",
    "title": "App lifecycle & distribution | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "id": "S15",
@@ -466,7 +530,7 @@
    "url": "https://docs.slack.dev/app-management/distribution/",
    "quote": "Other workspaces may only allow the installation of apps officially listed in the Slack Marketplace.",
    "title": "App lifecycle & distribution | Slack Developer Docs",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   }
  ],
  "probes": [
@@ -480,7 +544,7 @@
    "tokenEndpoint": "https://slack.com/api/openid.connect.token",
    "id": "T1",
    "kind": "tested",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "type": "discovery",
@@ -492,7 +556,7 @@
    "tokenEndpoint": "https://slack.com/api/oauth.v2.user.access",
    "id": "T2",
    "kind": "tested",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   },
   {
    "type": "token",
@@ -504,7 +568,7 @@
    "result": "Live. A fake client and code returned HTTP 200 with error \"invalid_code\". Note the 200: check the body, not only the status code.",
    "id": "T3",
    "kind": "tested",
-   "checkedAt": "2026-12-06T22:05:04.697Z"
+   "checkedAt": "2026-12-07T06:13:53.900Z"
   }
  ]
 }

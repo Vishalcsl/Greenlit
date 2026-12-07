@@ -67,16 +67,43 @@
   "question": "What does your agent do with email?",
   "options": [
    {
-    "label": "Only sends: gmail.send",
-    "effect": "A sensitive scope, not a restricted one. Google expects about 10 business days.",
+    "label": "Only sends it",
+    "effect": "gmail.send is a sensitive scope, not a restricted one. Google expects about 10 business days.",
     "evidence": [
      "S6",
      "S7"
+    ],
+    "plan": [
+     {
+      "id": "pilot",
+      "handsOnMinutes": [
+       30,
+       90
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "public",
+      "handsOnMinutes": [
+       480,
+       1440
+      ],
+      "waitDays": [
+       14,
+       14
+      ]
+     }
+    ],
+    "skipSteps": [
+     6
     ]
    },
    {
-    "label": "Reads, drafts or edits: gmail.readonly, gmail.compose, gmail.modify",
-    "effect": "Restricted scopes. About six weeks, plus a yearly assessment if a server stores or transmits the data. Drafting counts, even if you never send.",
+    "label": "Reads, drafts or edits it",
+    "effect": "Restricted scopes such as gmail.readonly and gmail.compose. About six weeks, plus a yearly assessment if a server touches the data. Drafting counts.",
     "evidence": [
      "S3",
      "S8",
@@ -84,10 +111,43 @@
     ]
    },
    {
-    "label": "Only people in your own Google organisation",
+    "label": "Serves only my organisation",
     "effect": "Set the audience to Internal. Internal use is an exception to verification.",
     "evidence": [
      "S10"
+    ],
+    "plan": [
+     {
+      "id": "pilot",
+      "handsOnMinutes": [
+       30,
+       60
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "public",
+      "handsOnMinutes": [
+       0,
+       0
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     }
+    ],
+    "endsAt": "pilot",
+    "skipSteps": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
     ]
    }
   ]
@@ -108,7 +168,7 @@
    "title": "Create a project and configure the audience",
    "milestone": "self",
    "owner": "you",
-   "detail": "In Google Auth Platform, set branding, then Audience: External, status Testing. Add your account as a test user. Do not choose Personal: it can never become External.",
+   "detail": "In Google Auth Platform, set branding, then Audience: External, status Testing. Pick Internal if only your organisation will use it. Add your account as a test user. Do not choose Personal: it can never become External.",
    "url": "https://console.cloud.google.com/auth/overview",
    "evidence": [
     "S1",
@@ -183,7 +243,7 @@
    "title": "Wait for brand, then scope review",
    "milestone": "public",
    "owner": "provider",
-   "detail": "Brand checks come first, at 2 to 3 business days. Then the restricted review and the assessment.",
+   "detail": "Brand checks come first, at 2 to 3 business days. Then the scope review, plus the assessment if your scopes are restricted.",
    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
    "evidence": [
     "S3",

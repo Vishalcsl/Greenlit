@@ -1,6 +1,9 @@
 // The guide shape, and the rule the product rests on: the writer proposes evidence,
 // this file decides what counts. Nothing the model says can mark a claim as tested or documented.
 import { parsePublicUrl } from './net.js';
+import { MILESTONES } from '../public/forecast.js';
+
+export { MILESTONES, formatMinutes, formatDays } from '../public/forecast.js';
 
 export const DIFFICULTY = {
   easy: { label: 'Self-serve', hint: 'No provider approval before strangers can connect' },
@@ -10,11 +13,6 @@ export const DIFFICULTY = {
   unrated: { label: 'Not rated', hint: 'Not enough evidence to rate' },
 };
 export const OWNERS = { agent: 'Agent can do it', you: 'You take over', provider: 'Provider decides' };
-export const MILESTONES = {
-  self: { title: 'Your own account', hint: 'OAuth works end to end for you' },
-  pilot: { title: 'Pilot users', hint: 'A limited set of real users can connect' },
-  public: { title: 'Anyone', hint: 'Strangers can connect without a cap or warning' },
-};
 export const KINDS = { tested: 'Tested', documented: 'Documented', reported: 'Reported', estimate: 'Our judgement' };
 
 const ids = { type: 'array', items: { type: 'string' }, description: 'Evidence ids (S1, S2…) or probe ids (T1, T2…) that support this. Empty if it is your judgement.' };
@@ -23,6 +21,7 @@ const obj = (properties, optional = []) => ({
   type: 'object', additionalProperties: false, properties, required: Object.keys(properties).filter((k) => !optional.includes(k)),
 });
 const list = (items, description) => ({ type: 'array', items, description });
+const RANGE_OR_NULL = { anyOf: [{ type: 'array', items: { type: 'number' } }, { type: 'null' }] };
 
 export const GUIDE_SCHEMA = obj({
   outcome: { type: 'string', enum: ['oauth', 'no_oauth', 'not_found'], description: 'no_oauth: the app is real but has no third-party OAuth. not_found: you could not identify the app.' },
@@ -40,7 +39,14 @@ export const GUIDE_SCHEMA = obj({
   }), 'Exactly three: self, pilot, public'),
   decision: { anyOf: [obj({
     question: str('The choice that most changes the timeline, e.g. which scope or app type'),
-    options: list(obj({ label: str('Option'), effect: str('What it does to time, cost or limits'), evidence: ids })),
+    options: list(obj({
+      label: str('The answer in under 6 words, as the developer would say it'),
+      effect: str('What it does to time, cost or limits. Under 30 words.'),
+      evidence: ids,
+      endsAt: { type: 'string', enum: Object.keys(MILESTONES), description: 'Only if this option can never reach public: the last milestone it reaches' },
+      plan: list(obj({ id: { type: 'string', enum: ['pilot', 'public'] }, handsOnMinutes: { type: 'array', items: { type: 'number' } }, waitDays: RANGE_OR_NULL }), 'Only if this option changes the times in milestones. Leave it out of the option that milestones describes. Same rules for waitDays.'),
+      skipSteps: { type: 'array', items: { type: 'number' }, description: 'Positions in steps, counted from 0, that this option makes unnecessary' },
+    }, ['endsAt', 'plan', 'skipSteps'])),
   }), { type: 'null' }] },
   steps: list(obj({
     title: str('Imperative, under 10 words'),
@@ -84,7 +90,9 @@ export function validateGuide(raw) {
   const errors = schemaErrors(GUIDE_SCHEMA, raw);
   if (errors.length || raw.outcome !== 'oauth') return errors;
   if (raw.milestones.map((m) => m.id).join() !== 'self,pilot,public') errors.push('guide.milestones: must be exactly self, pilot, public in that order');
-  for (const m of raw.milestones) {
+  const options = raw.decision?.options ?? [];
+  if (options.some((o) => o.skipSteps?.some((i) => !Number.isInteger(i) || i < 0 || i >= raw.steps.length))) errors.push('guide.decision.options.skipSteps: must be positions in steps, counted from 0');
+  for (const m of [...raw.milestones, ...options.flatMap((o) => o.plan ?? [])]) {
     for (const key of ['handsOnMinutes', 'waitDays']) {
       const r = m[key];
       if (r && (r.length !== 2 || r[0] < 0 || r[0] > r[1])) errors.push(`guide.milestones.${m.id}.${key}: must be [low, high]`);
@@ -143,17 +151,15 @@ export function finaliseGuide(raw, { pages, probes = [], checkedAt = new Date().
     const kinds = [...new Set(evidence.map((id) => good.get(id).kind))];
     return { ...item, evidence, kinds: kinds.length ? kinds : ['estimate'] };
   };
-  const milestones = raw.milestones.map((m) => {
-    const s = support(m);
-    // A probe shows an endpoint is alive. It says nothing about how long a review takes.
-    const sourced = s.kinds.some((k) => k === 'documented' || k === 'reported');
-    return { ...s, waitDays: sourced ? s.waitDays : null };
-  });
+  // A probe shows an endpoint is alive. It says nothing about how long a review takes.
+  const sourced = (x) => x.kinds.some((k) => k === 'documented' || k === 'reported');
+  const milestones = raw.milestones.map((m) => { const s = support(m); return { ...s, waitDays: sourced(s) ? s.waitDays : null }; });
+  const option = (o) => { const s = support(o); return { ...s, ...(o.plan && { plan: o.plan.map((p) => ({ ...p, waitDays: sourced(s) ? p.waitDays : null })) }) }; };
   const guide = {
     ...raw,
     startUrl: safeUrl(raw.startUrl),
     milestones,
-    decision: raw.decision && { ...raw.decision, options: raw.decision.options.map(support) },
+    decision: raw.decision && { ...raw.decision, options: raw.decision.options.map(option) },
     steps: raw.steps.map((s) => ({ ...support(s), url: safeUrl(s.url) })),
     requirements: raw.requirements.map(support),
     gotchas: raw.gotchas.map(support),
@@ -162,32 +168,4 @@ export function finaliseGuide(raw, { pages, probes = [], checkedAt = new Date().
     probes: tests,
   };
   return { guide, rejected: checked.filter((e) => !e.verified) };
-}
-
-// ---- Reading time ranges -------------------------------------------------
-
-const trim = (n) => String(Math.round(n * 10) / 10);
-const span = (a, b, unit) => {
-  const [x, y] = [trim(a), trim(b)];
-  return x === y ? `${x} ${unit}${x === '1' ? '' : 's'}` : `${x}–${y} ${unit}s`;
-};
-export function formatMinutes([a, b]) {
-  if (b === 0) return 'None';
-  if (b <= 90) return a === b ? `${trim(a)} min` : `${trim(a)}–${trim(b)} min`;
-  if (b <= 16 * 60) return span(a / 60, b / 60, 'hour');
-  return span(Math.max(1, Math.round(a / 480)), Math.round(b / 480), 'working day');
-}
-export function formatDays(range) {
-  if (!range) return 'Unknown';
-  const [a, b] = range;
-  if (b === 0) return 'None';
-  if (b <= 14) return a === 0 ? `Up to ${span(b, b, 'day')}` : span(a, b, 'day');
-  return a < 7 ? `Up to ${span(Math.round(b / 7), Math.round(b / 7), 'week')}` : span(Math.round(a / 7), Math.round(b / 7), 'week');
-}
-export function totals(guide) {
-  const sum = (key) => guide.milestones.reduce((t, m) => [t[0] + m[key][0], t[1] + m[key][1]], [0, 0]);
-  return {
-    handsOn: guide.milestones.length ? sum('handsOnMinutes') : null,
-    wait: guide.milestones.length && guide.milestones.every((m) => m.waitDays) ? sum('waitDays') : null,
-  };
 }

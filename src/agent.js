@@ -29,6 +29,7 @@ Rules for evidence
 - If sources disagree or look out of date, prefer the provider's newest page and list the conflict in unknowns.
 
 Rules for writing
+- The page turns your decision into a forecast: the developer picks an option and the dates and steps change. Order the options from fastest to slowest. Write milestones for the most common option, and give every other option its own plan, endsAt and skipSteps where they differ.
 - Plain, direct sentences to one developer. Use the field names and menu paths in the docs.
 - Mark a step "agent" only if a coding agent could finish it without signing in to the provider: writing code, manifests, scope justifications, policy drafts. Creating accounts, accepting terms, identity checks, recordings and submissions are "you".
 - Never tell the reader to share secrets with an agent, or to evade a review or limit.

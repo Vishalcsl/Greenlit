@@ -60,15 +60,46 @@
   "question": "Whose content does your agent handle?",
   "options": [
    {
-    "label": "The signed-in person’s own posts",
+    "label": "The person’s own posts",
     "effect": "Add “Share on LinkedIn” yourself. It gives w_member_social with no special approval.",
     "evidence": [
      "S1",
      "S6"
+    ],
+    "plan": [
+     {
+      "id": "pilot",
+      "handsOnMinutes": [
+       0,
+       0
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "public",
+      "handsOnMinutes": [
+       30,
+       60
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     }
+    ],
+    "skipSteps": [
+     3,
+     4,
+     5,
+     6,
+     7
     ]
    },
    {
-    "label": "Company pages and their comments",
+    "label": "Company pages",
     "effect": "Community Management API. Registered legal organisations with a commercial use case only, reviewed twice.",
     "evidence": [
      "S2",
@@ -76,11 +107,19 @@
     ]
    },
    {
-    "label": "Sales Navigator, recruiting or compliance data",
+    "label": "Sales, hiring or compliance data",
     "effect": "Separate partner programmes. Compliance access is closed. Consider dropping the feature.",
     "evidence": [
      "S8",
      "S9"
+    ],
+    "endsAt": "self",
+    "skipSteps": [
+     3,
+     4,
+     5,
+     6,
+     7
     ]
    }
   ]

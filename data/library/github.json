@@ -69,23 +69,23 @@
   }
  ],
  "decision": {
-  "question": "OAuth app or GitHub App?",
+  "question": "Which kind of app?",
   "options": [
    {
-    "label": "GitHub App",
-    "effect": "GitHub’s own recommendation. Fine-grained permissions and repository choice, so it is an easier request for a security-minded owner.",
+    "label": "OAuth app",
+    "effect": "Simpler, and acts only as the user. Issues, pull requests or anything in a private repository needs the broad repo scope.",
     "evidence": [
-     "S5"
+     "S6"
     ],
     "kinds": [
      "documented"
     ]
    },
    {
-    "label": "OAuth app",
-    "effect": "Simpler, and acts only as the user. Issues, pull requests or anything in a private repository needs the broad repo scope.",
+    "label": "GitHub App",
+    "effect": "GitHub’s own recommendation. Fine-grained permissions and repository choice, so it is an easier request for a security-minded owner.",
     "evidence": [
-     "S6"
+     "S5"
     ],
     "kinds": [
      "documented"
@@ -111,7 +111,7 @@
    "title": "Register the app",
    "milestone": "self",
    "owner": "you",
-   "detail": "Settings > Developer settings > OAuth apps > New OAuth App. Enter application name, homepage URL and authorization callback URL. You can add up to 10 callback URLs, so add local and production now.",
+   "detail": "Go to Settings > Developer settings, then OAuth apps or GitHub Apps. Enter the name, homepage URL and callback URL. OAuth apps take up to 10 callback URLs, so add local and production now.",
    "url": "https://github.com/settings/developers",
    "evidence": [
     "S2",
@@ -296,7 +296,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "You can create and register an OAuth app under your personal account or under any organization you have administrative access to.",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S2",
@@ -304,7 +304,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "In \"Authorization callback URL\", type the callback URL of your app.",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S3",
@@ -312,7 +312,7 @@
    "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
    "quote": "Users can request owner approval for OAuth apps they'd like to use, and organization owners receive a notification of pending requests.",
    "title": "About OAuth app access restrictions - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S4",
@@ -320,7 +320,7 @@
    "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
    "quote": "When you create a new organization, OAuth app access restrictions are enabled by default.",
    "title": "About OAuth app access restrictions - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S5",
@@ -328,7 +328,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
    "quote": "In general, GitHub Apps are preferred over OAuth apps.",
    "title": "Differences between GitHub Apps and OAuth apps - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S6",
@@ -336,7 +336,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
    "quote": "OAuth apps need to request the repo scope to get access to issues, pull requests, or anything owned by the repository.",
    "title": "Differences between GitHub Apps and OAuth apps - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S7",
@@ -344,7 +344,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "You can enter up to 10 callback URLs.",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S8",
@@ -352,7 +352,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
    "quote": "The access token expires after eight hours, and the refresh token expires after six months without use.",
    "title": "Authorizing OAuth apps - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S9",
@@ -360,7 +360,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
    "quote": "The temporary code will expire after 10 minutes.",
    "title": "Authorizing OAuth apps - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S10",
@@ -368,7 +368,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "Only use information in your OAuth app that you consider public.",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S11",
@@ -376,7 +376,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "it is enabled by default. You can deselect Expire user access tokens",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S12",
@@ -384,7 +384,7 @@
    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
    "quote": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens.",
    "title": "Creating an OAuth app - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "id": "S13",
@@ -392,7 +392,7 @@
    "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
    "quote": "API access to private organization resources is not available for unapproved OAuth apps.",
    "title": "About OAuth app access restrictions - GitHub Docs",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   }
  ],
  "probes": [
@@ -403,7 +403,7 @@
    "result": "No OAuth discovery document published on this host",
    "id": "T1",
    "kind": "tested",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   },
   {
    "type": "token",
@@ -415,7 +415,7 @@
    "result": "Live. A fake client and code returned HTTP 404 with error \"Not Found\".",
    "id": "T2",
    "kind": "tested",
-   "checkedAt": "2026-12-06T22:04:54.234Z"
+   "checkedAt": "2026-12-07T06:13:40.559Z"
   }
  ]
 }

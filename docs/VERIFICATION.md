@@ -1,6 +1,6 @@
 # What was tested, corrected and not verified
 
-Checked on 6 December 2026 (UTC). The same results appear in the app at `/method`.
+Checked on 7 December 2026 (UTC). The same results appear in the app at `/method`.
 
 ## Library guides against real sources
 
@@ -38,11 +38,24 @@ token endpoint. "Inconclusive" usually means the host publishes no settings. Tho
 | `todoist.com` | Endpoint tests, no passages. The page says so instead of filling the gap |
 | A made-up name | Stops and asks for the web address |
 
+## The interface
+
+Checked in Chromium on 7 December 2026.
+
+| Check | Result |
+|---|---|
+| Text contrast, light and dark | Lowest pair is 6.1 to 1 (4.5 is the AA minimum) |
+| Keyboard only | Search, choice, steps and tabs all work, with a visible focus ring |
+| Widths 320, 375, 768 and 1024 | No sideways scrolling on five page types |
+| No JavaScript | Every step and source is readable; the choice does not change the date |
+| Reduced motion | Handled in code, not checked by eye |
+
 ## Not verified
 
+- **Screen readers and other browsers.** Roles and announcements follow the standard patterns, but nobody has listened to them.
 - **The live agent against a real model.** Its loop, quote checks, corrections and failure handling pass tests with a scripted model. No API key was available during the build, so guide quality, speed and cost on a real run are unmeasured.
 - **Provider consoles.** No apps were created, no clients registered and no reviews submitted. Menu names come from docs.
-- **Actual review times.** Wait times are what providers publish. LinkedIn publishes none, so its guide says Unknown.
+- **Actual review times.** Wait times are what providers publish. LinkedIn publishes none, so its guide says "No date".
 - **Google's security assessment cost.** No official figure was found, so none is given.
 - **Work estimates.** Hands-on times are judgement and are labelled that way.
 - **Meaning.** The script proves a quote exists. It cannot prove the guide read it correctly.

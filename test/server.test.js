@@ -34,7 +34,7 @@ test('library guides open by name or website and can be shared', async (t) => {
   }
   assert.equal((await (await ask('https://www.notion.so')).json()).slug, 'notion');
   assert.equal((await get('/new?q=Slack')).headers.get('location'), '/g/slack');
-  for (const p of ['/', '/method', '/healthz', '/style.css', '/app.js']) assert.equal((await get(p)).status, 200, p);
+  for (const p of ['/', '/method', '/healthz', '/style.css', '/app.js', '/forecast.js', '/motion.js', '/atkinson.woff2', '/apps.json']) assert.equal((await get(p)).status, 200, p);
 });
 
 test('a new app is investigated, streamed, saved and escaped', async (t) => {

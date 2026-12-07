@@ -66,7 +66,7 @@
   }
  ],
  "decision": {
-  "question": "Installation scope: any workspace, or selected ones?",
+  "question": "Who should be able to install it?",
   "options": [
    {
     "label": "Any workspace",
@@ -77,11 +77,16 @@
     ]
    },
    {
-    "label": "Selected workspaces",
+    "label": "Only workspaces I select",
     "effect": "Fine for one customer or an internal tool. Going public later means a new integration, and every user reconnects.",
     "evidence": [
      "S5",
      "S6"
+    ],
+    "endsAt": "pilot",
+    "skipSteps": [
+     5,
+     6
     ]
    }
   ]

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isPublicAddress, parsePublicUrl, htmlToText } from '../src/net.js';
-import { quoteOnPage, finaliseGuide, validateGuide, pageStore, formatDays, formatMinutes, totals } from '../src/guide.js';
+import { quoteOnPage, finaliseGuide, validateGuide, pageStore, formatDays, formatMinutes } from '../src/guide.js';
+import { forecast } from '../public/forecast.js';
 import { parseQuery, slugify } from '../src/store.js';
 import { excerpt } from '../src/agent.js';
 import { draft, PAGE, URL_A } from './fixture.js';
@@ -44,7 +45,7 @@ test('a wait time without a source becomes unknown', () => {
   const { guide } = finaliseGuide(raw, { pages: pages(), probes: [{ id: 'T1', ok: true, target: 'x', result: 'y' }] });
   assert.equal(guide.milestones[2].waitDays, null);
   assert.equal(formatDays(guide.milestones[2].waitDays), 'Unknown');
-  assert.equal(totals(guide).wait, null);
+  assert.equal(forecast(guide, undefined, '2026-12-07').state, 'unknown');
 });
 
 test('a forum cannot pass as provider documentation', () => {
@@ -92,4 +93,32 @@ test('times read naturally', () => {
 test('long pages keep the part that was asked for', () => {
   const text = `${'a '.repeat(20000)}approval takes ten days${' b'.repeat(20000)}`;
   assert.match(excerpt(text, ['approval']), /approval takes ten days/);
+});
+
+test('the choice changes the date, the steps and how far you get', () => {
+  const raw = draft();
+  raw.decision = { question: 'Which?', options: [
+    { label: 'Main', effect: '', evidence: [] },
+    { label: 'Fast', effect: '', evidence: ['S1'], plan: [{ id: 'public', handsOnMinutes: [30, 60], waitDays: [0, 0] }], skipSteps: [2] },
+    { label: 'Unsourced', effect: '', evidence: [], plan: [{ id: 'public', handsOnMinutes: [30, 60], waitDays: [1, 1] }] },
+    { label: 'Private', effect: '', evidence: ['S1'], endsAt: 'pilot' },
+  ] };
+  assert.deepEqual(validateGuide(raw), []);
+  const { guide } = finaliseGuide(raw, { pages: pages() });
+  const on = (i) => forecast(guide, i, '2026-12-07', '2026-12-07');
+  assert.match(on(0).title, /Anyone can connect by 14 Dec/);
+  assert.equal(on(1).title, 'Anyone can connect today');
+  assert.deepEqual(on(1).steps, [0, 1]);
+  assert.equal(on(2).state, 'unknown', 'a wait without a source gives no date');
+  assert.match(on(3).title, /Your chosen group/);
+  raw.decision.options[0].skipSteps = [9];
+  assert.match(validateGuide(raw).join(), /skipSteps/);
+});
+
+test('long work skips weekends', () => {
+  const raw = draft();
+  raw.milestones[0].handsOnMinutes = [480, 5 * 480];
+  raw.milestones[2].waitDays = [0, 0];
+  const { guide } = finaliseGuide(raw, { pages: pages() });
+  assert.match(forecast(guide, undefined, '2026-12-10', '2026-12-10').title, /by 17 Dec/);
 });

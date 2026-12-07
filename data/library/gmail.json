@@ -72,19 +72,46 @@
   "question": "What does your agent do with email?",
   "options": [
    {
-    "label": "Only sends: gmail.send",
-    "effect": "A sensitive scope, not a restricted one. Google expects about 10 business days.",
+    "label": "Only sends it",
+    "effect": "gmail.send is a sensitive scope, not a restricted one. Google expects about 10 business days.",
     "evidence": [
      "S6",
      "S7"
+    ],
+    "plan": [
+     {
+      "id": "pilot",
+      "handsOnMinutes": [
+       30,
+       90
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "public",
+      "handsOnMinutes": [
+       480,
+       1440
+      ],
+      "waitDays": [
+       14,
+       14
+      ]
+     }
+    ],
+    "skipSteps": [
+     6
     ],
     "kinds": [
      "documented"
     ]
    },
    {
-    "label": "Reads, drafts or edits: gmail.readonly, gmail.compose, gmail.modify",
-    "effect": "Restricted scopes. About six weeks, plus a yearly assessment if a server stores or transmits the data. Drafting counts, even if you never send.",
+    "label": "Reads, drafts or edits it",
+    "effect": "Restricted scopes such as gmail.readonly and gmail.compose. About six weeks, plus a yearly assessment if a server touches the data. Drafting counts.",
     "evidence": [
      "S3",
      "S8",
@@ -95,10 +122,43 @@
     ]
    },
    {
-    "label": "Only people in your own Google organisation",
+    "label": "Serves only my organisation",
     "effect": "Set the audience to Internal. Internal use is an exception to verification.",
     "evidence": [
      "S10"
+    ],
+    "plan": [
+     {
+      "id": "pilot",
+      "handsOnMinutes": [
+       30,
+       60
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "public",
+      "handsOnMinutes": [
+       0,
+       0
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     }
+    ],
+    "endsAt": "pilot",
+    "skipSteps": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
     ],
     "kinds": [
      "documented"
@@ -125,7 +185,7 @@
    "title": "Create a project and configure the audience",
    "milestone": "self",
    "owner": "you",
-   "detail": "In Google Auth Platform, set branding, then Audience: External, status Testing. Add your account as a test user. Do not choose Personal: it can never become External.",
+   "detail": "In Google Auth Platform, set branding, then Audience: External, status Testing. Pick Internal if only your organisation will use it. Add your account as a test user. Do not choose Personal: it can never become External.",
    "url": "https://console.cloud.google.com/auth/overview",
    "evidence": [
     "S1",
@@ -221,7 +281,7 @@
    "title": "Wait for brand, then scope review",
    "milestone": "public",
    "owner": "provider",
-   "detail": "Brand checks come first, at 2 to 3 business days. Then the restricted review and the assessment.",
+   "detail": "Brand checks come first, at 2 to 3 business days. Then the scope review, plus the assessment if your scopes are restricted.",
    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
    "evidence": [
     "S3",
@@ -386,7 +446,7 @@
    "url": "https://support.google.com/cloud/answer/15549945?hl=en",
    "quote": "Projects configured with a publishing status of Testing are limited to up to 100 test users listed in the OAuth consent screen.",
    "title": "Manage App Audience - Google Cloud Platform Console Help",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S2",
@@ -394,7 +454,7 @@
    "url": "https://support.google.com/cloud/answer/15549945?hl=en",
    "quote": "Authorizations by a test user will expire seven days from the time of consent.",
    "title": "Manage App Audience - Google Cloud Platform Console Help",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S3",
@@ -402,7 +462,7 @@
    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
    "quote": "An additional Security assessment is required to demonstrate a minimum level of capability in handling data securely and deleting user data upon user request. 6 weeks",
    "title": "Frequently Asked Questions - Google Cloud Platform Console Help",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S4",
@@ -410,7 +470,7 @@
    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
    "quote": "these estimates are not guaranteed and will vary based on developer responsiveness",
    "title": "Frequently Asked Questions - Google Cloud Platform Console Help",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S5",
@@ -418,7 +478,7 @@
    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
    "quote": "The cost for such a service is agreed on between the developer and the assessor without any involvement from Google.",
    "title": "Frequently Asked Questions - Google Cloud Platform Console Help",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S6",
@@ -426,7 +486,7 @@
    "url": "https://developers.google.com/workspace/gmail/api/auth/scopes?hl=en",
    "quote": "https://www.googleapis.com/auth/gmail.send Send email on your behalf. Restricted scopes",
    "title": "Choose Gmail API scopes | Google for Developers",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S7",
@@ -434,7 +494,7 @@
    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
    "quote": "to protect user data per the Google API policy and the Additional Requirements for Specific API Scopes. 10 Business days",
    "title": "Frequently Asked Questions - Google Cloud Platform Console Help",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S8",
@@ -442,7 +502,7 @@
    "url": "https://developers.google.com/workspace/gmail/api/auth/scopes?hl=en",
    "quote": "https://www.googleapis.com/auth/gmail.compose",
    "title": "Choose Gmail API scopes | Google for Developers",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S9",
@@ -450,7 +510,7 @@
    "url": "https://developers.google.com/workspace/gmail/api/auth/scopes?hl=en",
    "quote": "If you store restricted scope data on servers (or transmit), then you must go through a security assessment.",
    "title": "Choose Gmail API scopes | Google for Developers",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S10",
@@ -458,7 +518,7 @@
    "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
    "quote": "Exceptions to verification requirements include personal use, development/testing/staging environments, service-owned data only, internal use within an organization, and domain-wide installation.",
    "title": "Restricted scope verification | App verification to use Google Authorization APIs | Google for Developers",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S11",
@@ -466,7 +526,7 @@
    "url": "https://support.google.com/cloud/answer/15549945?hl=en",
    "quote": "once a project is configured with a user type of Personal, it cannot be changed to External or Internal",
    "title": "Manage App Audience - Google Cloud Platform Console Help",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S12",
@@ -474,7 +534,7 @@
    "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
    "quote": "The privacy policy must be visible to users, hosted within the same domain as your application's home page",
    "title": "Restricted scope verification | App verification to use Google Authorization APIs | Google for Developers",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S13",
@@ -482,7 +542,7 @@
    "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
    "quote": "Show the OAuth grant process that users will experience, in English.",
    "title": "Restricted scope verification | App verification to use Google Authorization APIs | Google for Developers",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S14",
@@ -490,7 +550,7 @@
    "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
    "quote": "Verify ownership of your project's authorized domains within the Google Search Console.",
    "title": "Restricted scope verification | App verification to use Google Authorization APIs | Google for Developers",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S15",
@@ -498,7 +558,7 @@
    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
    "quote": "We encourage our developers to reachout to multiple assessors to find what works best for them.",
    "title": "Frequently Asked Questions - Google Cloud Platform Console Help",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S16",
@@ -506,7 +566,7 @@
    "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
    "quote": "all apps must complete the brand verification step first, which typically takes 2-3 business days",
    "title": "Restricted scope verification | App verification to use Google Authorization APIs | Google for Developers",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S17",
@@ -514,7 +574,7 @@
    "url": "https://support.google.com/cloud/answer/15549945?hl=en",
    "quote": "The user cap applies over the entire lifetime of the project, and it cannot be reset or changed.",
    "title": "Manage App Audience - Google Cloud Platform Console Help",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S18",
@@ -522,7 +582,7 @@
    "url": "https://news.ycombinator.com/item?id=50660286",
    "quote": "Completed it, and now they want me to complete an ADA-CASA AL1 (formerly Tier 2) security assessment for my application.",
    "title": "I made an agent with Gmail connectors (so your agent can *draft* emails for you ... | Hacker News",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S19",
@@ -530,7 +590,7 @@
    "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
    "quote": "complete a security assessment at least every 12 months after your assessor's Letter of Assessment (LOA) approval date.",
    "title": "Restricted scope verification | App verification to use Google Authorization APIs | Google for Developers",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "id": "S20",
@@ -538,7 +598,7 @@
    "url": "https://support.google.com/cloud/answer/13463817?hl=en",
    "quote": "access to the unapproved sensitive or restricted scopes in the app via OAuth will no longer work.",
    "title": "Frequently Asked Questions - Google Cloud Platform Console Help",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   }
  ],
  "probes": [
@@ -552,7 +612,7 @@
    "tokenEndpoint": "https://oauth2.googleapis.com/token",
    "id": "T1",
    "kind": "tested",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   },
   {
    "type": "token",
@@ -564,7 +624,7 @@
    "result": "Live. A fake client and code returned HTTP 401 with error \"invalid_client\".",
    "id": "T2",
    "kind": "tested",
-   "checkedAt": "2026-12-06T22:04:55.969Z"
+   "checkedAt": "2026-12-07T06:13:43.187Z"
   }
  ]
 }

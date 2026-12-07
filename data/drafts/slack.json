@@ -58,7 +58,7 @@
     0,
     84
    ],
-   "note": "Marketplace review: up to 10 business days, then up to 10 weeks. You must already have real usage before applying.",
+   "note": "Marketplace review: up to 10 business days, then up to 10 weeks. You need real users before you apply, and the time to win them is not counted here.",
    "evidence": [
     "S6",
     "S7"
@@ -66,27 +66,91 @@
   }
  ],
  "decision": {
-  "question": "Does your agent need to read channel history?",
+  "question": "What does your agent do in Slack?",
   "options": [
    {
-    "label": "No: it posts, or replies when mentioned",
+    "label": "Posts or replies only",
     "effect": "Unlisted distribution may be enough. The tightened limits target two methods: conversations.history and conversations.replies.",
     "evidence": [
-     "S8"
+     "S8",
+     "S3",
+     "S4"
+    ],
+    "plan": [
+     {
+      "id": "pilot",
+      "handsOnMinutes": [
+       60,
+       180
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "public",
+      "handsOnMinutes": [
+       0,
+       0
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     }
+    ],
+    "skipSteps": [
+     4,
+     5,
+     6,
+     7
     ]
    },
    {
-    "label": "Yes: it summarises or searches channels",
+    "label": "Reads channel history",
     "effect": "Plan for the Marketplace from day one. At 15 messages a minute, a busy channel cannot be read in useful time.",
     "evidence": [
      "S5"
     ]
    },
    {
-    "label": "It is only for your own company",
+    "label": "Serves only my company",
     "effect": "Internal customer-built apps keep the higher limits.",
     "evidence": [
      "S9"
+    ],
+    "plan": [
+     {
+      "id": "pilot",
+      "handsOnMinutes": [
+       0,
+       0
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "public",
+      "handsOnMinutes": [
+       0,
+       0
+      ],
+      "waitDays": [
+       0,
+       0
+      ]
+     }
+    ],
+    "endsAt": "pilot",
+    "skipSteps": [
+     3,
+     4,
+     5,
+     6,
+     7
     ]
    }
   ]

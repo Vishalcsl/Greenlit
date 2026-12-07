@@ -6,12 +6,14 @@ import Anthropic from '@anthropic-ai/sdk';
 import { openStore, parseQuery } from './src/store.js';
 import { investigate, InvestigationError } from './src/agent.js';
 import { scout } from './src/scout.js';
+import { forecast, isoDay } from './public/forecast.js';
 import { homePage, guidePage, newPage, methodPage, errorPage, toMarkdown } from './src/render.js';
 
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, f), 'utf8'));
-const STATIC = { '/style.css': 'text/css', '/app.js': 'text/javascript', '/icon.svg': 'image/svg+xml' };
+const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const STATIC = Object.fromEntries(fs.readdirSync(path.join(import.meta.dirname, 'public')).map((f) => [`/${f}`, TYPES[path.extname(f)]]));
 const HEADERS = {
-  'content-security-policy': "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
 };
@@ -36,6 +38,14 @@ export function createApp({
   const clientIp = (req) => (trustProxy && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
   // An evidence-only result should not block a full guide once the agent is available.
   const reusable = (guide) => guide && !(live && guide.outcome === 'partial');
+
+  /** What the search box suggests: finished guides first, then every app in the directory. */
+  function suggestions() {
+    const today = isoDay(Date.now());
+    const guides = [...store.library(), ...store.generated()].map((g) => ({ name: g.name, slug: g.slug, note: g.outcome === 'oauth' ? forecast(g, undefined, today).short : 'Evidence only' }));
+    const known = new Set(guides.map((g) => g.name.toLowerCase()));
+    return [...guides, ...store.catalog.apps.filter((a) => !known.has(a.name.toLowerCase())).map((a) => ({ name: a.name }))];
+  }
 
   function limitMessage(ip) {
     const now = Date.now();
@@ -122,6 +132,7 @@ export function createApp({
 
       if (route === '/') return html(homePage({ library: store.library(), generated: store.generated(), catalog: store.catalog, live }));
       if (Object.hasOwn(STATIC, route)) return send(200, STATIC[route], fs.readFileSync(path.join(import.meta.dirname, 'public', route)), { 'cache-control': 'no-cache' });
+      if (route === '/apps.json') return json(suggestions());
       if (route === '/healthz') return json({ ok: true, live });
       if (route === '/method') return html(methodPage({ verification: readJson('data/verification.json'), corrections: readJson('data/corrections.json') }));
 
@@ -144,7 +155,7 @@ export function createApp({
       const guide = slug && store.get(slug);
       if (guide) {
         const proto = trustProxy ? (req.headers['x-forwarded-proto']?.split(',')[0] ?? 'https') : 'http';
-        const context = { url: `${proto}://${req.headers.host}/g/${slug}`, managed: store.managed(guide), fresh: live || guide.source !== 'library' };
+        const context = { url: `${proto}://${req.headers.host}/g/${slug}`, managed: store.managed(guide), fresh: live || guide.source !== 'library', path: Number.parseInt(url.searchParams.get('path'), 10) };
         if (format === '.json') return json(guide);
         if (format === '.md') return send(200, 'text/markdown', toMarkdown(guide, context));
         return html(guidePage(guide, context));

@@ -1,7 +1,9 @@
 # Greenlit
 
-Look up any app and see how long it will take before strangers can connect to it through your OAuth app, what to do
-next, and which parts an agent can do for you.
+Know your OAuth launch date before you build. Pick an app, answer one question, and see when real users can connect.
+Then follow the steps one at a time, with the parts an agent can do marked.
+
+![The Gmail guide: one question changes the launch date, the timeline and the steps](docs/images/guide.png)
 
 **Live link:** _add after deploying_
 
@@ -21,7 +23,7 @@ key, a new app still gets a real investigation, but only the evidence: no rating
 
 | Command | What it does |
 |---|---|
-| `npm test` | 20 tests; no key or network needed |
+| `npm test` | 22 tests; no key or network needed |
 | `npm run verify` | Re-reads every page the library cites and rewrites the report at `/method` |
 | `npm run generate -- asana.com "HubSpot"` | Builds guides in bulk (needs a key) |
 
@@ -35,10 +37,10 @@ organised by feature and not by launch stage.
 
 | Pain | Where it shows | What Greenlit does |
 |---|---|---|
-| The gate appears late | A Gmail agent builder finished Google verification, then learned a paid security assessment came next ([Hacker News](https://news.ycombinator.com/item?id=50660286)) | Splits every path into three milestones, with the gate visible at the top |
-| Nobody knows how long it takes | "Verification form submitted but no response", about 48k views ([Stack Overflow](https://stackoverflow.com/questions/52561945/google-oauth-developer-verification-form-submitted-but-no-response-from-google)) | Shows your work and the provider's wait separately. No source means "Unknown" |
-| Test mode quietly breaks | Refresh tokens that die after seven days ([Google Ads API group](https://groups.google.com/g/adwords-api/c/vdrb2QMWXHQ)) | "What will catch you out" section |
-| Small mistakes, vague errors | `redirect_uri_mismatch`, about 1.3M views ([Stack Overflow](https://stackoverflow.com/questions/11485271/google-oauth-2-authorization-error-redirect-uri-mismatch)) | "If you get stuck": the symptom, then the action |
+| The gate appears late | A Gmail agent builder finished Google verification, then learned a paid security assessment came next ([Hacker News](https://news.ycombinator.com/item?id=50660286)) | The launch forecast: three milestones on a calendar, with the review visible first |
+| Nobody knows how long it takes | "Verification form submitted but no response", about 48k views ([Stack Overflow](https://stackoverflow.com/questions/52561945/google-oauth-developer-verification-form-submitted-but-no-response-from-google)) | Your work is a solid bar and their review a hatched one. No source means "No date" |
+| Test mode quietly breaks | Refresh tokens that die after seven days ([Google Ads API group](https://groups.google.com/g/adwords-api/c/vdrb2QMWXHQ)) | A warning on the step it affects, and a "Watch out" tab |
+| Small mistakes, vague errors | `redirect_uri_mismatch`, about 1.3M views ([Stack Overflow](https://stackoverflow.com/questions/11485271/google-oauth-2-authorization-error-redirect-uri-mismatch)) | "I'm stuck": pick what you are seeing, get the fix |
 | Approval feels arbitrary | A developer denied LinkedIn access calls the API "arbitrarily open" ([Hacker News](https://news.ycombinator.com/item?id=37945642)) | Requirements up front, and a drafted question to the provider |
 
 The need is wide. When checked, [Composio's managed auth directory](https://docs.composio.dev/toolkits/managed-auth)
@@ -54,8 +56,15 @@ Every guide answers one question first: **how far can I get today, and what stan
 2. **Pilot users:** a limited group can connect.
 3. **Anyone:** no cap and no warning screen.
 
-Below that are the choice that most changes the timeline, ordered steps you can tick off, requirements, traps, and every source.
-Each guide has a permanent link and a Markdown version.
+A guide has three parts:
+
+- **Forecast.** Pick what your agent does and a start date. The panel turns green (no review), amber (review ahead) or coral
+  (no date published), and the date, timeline and steps all change. For Gmail, "only sends it" is weeks faster than "reads it".
+- **Step player.** One step on screen, with one main button: copy a prompt for your agent, open the provider's page, or
+  copy a follow-up message. Progress is saved in your browser.
+- **Toolkit.** What to have ready, traps, fixes, open questions and sources, opened only when you need them.
+
+Each guide has a permanent link, which keeps the chosen path, and a Markdown version.
 
 | Library guide | Why it is included |
 |---|---|
@@ -68,7 +77,9 @@ Each guide has a permanent link and a Markdown version.
 
 - **Code decides what counts as evidence.** The model cannot label a claim "Tested" or "Documented". A quote must appear word for
   word on a page the server opened, or it goes back for correction and is then dropped. A confident wrong answer costs a developer weeks.
-- **An unsourced wait becomes "Unknown".** "Ask them, here is the message" is more useful than a plausible number.
+- **The forecast is the product.** The date changes with the one choice that matters, and it uses the same code on the server and in the browser.
+  Work inside a day does not move the date, longer work skips weekends, and waits use the longest published time.
+- **An unsourced wait becomes "No date".** This applies to every option, not only the main path. "Ask them, here is the message" is more useful than a plausible number.
 - **Every step has an owner:** agent, you or provider. A copyable brief gives a coding agent its steps and tells it where to stop.
 - **Agents test without creating anything.** They look up published OAuth settings and send a fake code to the token endpoint. They never
   sign in, accept terms or register a client, because those act in the developer's name.
@@ -90,36 +101,94 @@ name or website ─► library match? ─► open the guide
         labelled guide saved at /g/<app>
 ```
 
-It is plain Node, server-rendered pages and one dependency, the Anthropic SDK. The agent loop is in this repository instead of a hosted agent
+It is plain Node, server-rendered pages and one runtime dependency, the Anthropic SDK. Guides can be read without JavaScript. The agent loop is in this repository instead of a hosted agent
 product because the server has to fetch the pages itself to check quotes against them. It uses `claude-opus-5-5`; if a safety
 filter declines a request, the API may retry it on another Claude model. Set `MODEL` to change the main model.
 
-| File | Job |
+### Knowledge graph of the code
+
+Six groups, found by [graphify](https://pypi.org/project/graphifyy/) from the real imports and calls. An arrow means "uses".
+
+```mermaid
+flowchart TD
+    S["<b>Server and saved guides</b><br/>server.js, src/store.js"]
+    A["<b>Agent and evidence rules</b><br/>src/agent.js, src/guide.js"]
+    W["<b>Web research and safe fetching</b><br/>src/net.js, src/probe.js, src/scout.js"]
+    P["<b>Page builder</b><br/>src/render.js, src/guide-page.js,<br/>src/html.js, src/icons.js"]
+    F["<b>Launch forecast and text exports</b><br/>public/forecast.js, src/text.js"]
+    B["<b>Interactive browser UI</b><br/>public/player.js, search.js, live.js, ui.js, app.js"]
+
+    S -->|"investigate an app"| A
+    S -->|"no key? evidence only"| W
+    S -->|"show a page"| P
+    A -->|"read pages, test endpoints"| W
+    P -->|"dates and prompts"| F
+    B -->|"same dates, live"| F
+    P -.->|"HTML the browser wakes up"| B
+
+    classDef green fill:#43d685,stroke:#0c1c15,color:#0c1c15
+    classDef amber fill:#ffc23d,stroke:#0c1c15,color:#0c1c15
+    classDef plain fill:#e8eeeb,stroke:#0c1c15,color:#0c1c15
+    class F green
+    class A amber
+    class S,W,P,B plain
+```
+
+The dotted arrow is a page load, not an import. Smaller links are left out.
+
+| I want to change… | Start at |
 |---|---|
-| [`server.js`](server.js) | Routes, live stream, limits |
-| [`src/agent.js`](src/agent.js) | The investigation: tools, budget, instructions |
-| [`src/guide.js`](src/guide.js) | Guide shape, quote checks, labels |
-| [`src/scout.js`](src/scout.js) | The evidence-only fallback |
-| [`src/net.js`](src/net.js), [`src/probe.js`](src/probe.js) | Safe page fetching and endpoint tests |
-| [`src/render.js`](src/render.js), [`src/store.js`](src/store.js) | Pages and saved guides |
+| How a date is worked out | `forecast()` in [`public/forecast.js`](public/forecast.js) |
+| What counts as evidence | `finaliseGuide()` in [`src/guide.js`](src/guide.js) |
+| What the agent does and its limits | `investigate()` in [`src/agent.js`](src/agent.js) |
+| The guide page | `guidePage()` in [`src/guide-page.js`](src/guide-page.js), then `play()` in [`public/player.js`](public/player.js) |
+| Home, live lookup, method pages | [`src/render.js`](src/render.js) |
+| Routes and limits | `createApp()` in [`server.js`](server.js) |
+| Which addresses may be fetched | [`src/net.js`](src/net.js) |
+
+`forecast()` is the main bridge: the server, pages, Markdown and browser all depend on it, so test it first when you change it.
+
+<details><summary>The full graph: 173 nodes, 508 links, no import cycles</summary>
+
+![Every function and file, coloured by group](docs/graph/graph.png)
+
+Download [`docs/graph/graph.html`](docs/graph/graph.html) and open it to search and click through every function (it loads its
+drawing library from unpkg.com). There is also a [report](docs/graph/GRAPH_REPORT.md) and the [raw data](docs/graph/graph.json).
+It covers application code only, not tests, data or the bundled Motion file.
+
+</details>
+
+### Design
+
+The interface is a signal: colour only ever means clear, waiting or no date, and always comes with an icon and words. Components are
+written in plain HTML, CSS and JavaScript. The search box, tabs and live progress follow patterns from [KokonutUI](https://kokonutui.com), and the
+hatched timeline follows [bklit](https://bklit.com); both are React libraries, so no code was copied.
+
+| Bundled ([licence texts](docs/THIRD_PARTY_LICENSES.txt)) | Licence |
+|---|---|
+| [Motion](https://motion.dev) 15.0.1, 14 KB, in `public/motion.js` | MIT |
+| Atkinson Hyperlegible Next, in `public/atkinson.woff2` | SIL Open Font License 1.1 |
+| Lucide icons and Simple Icons brand marks, in `src/icons.js` | ISC, CC0 |
 
 ## How it maps to the assignment
 
 | The brief asks for | Where to see it |
 |---|---|
 | Look up an app, get a guide to use and share | Search on `/`; any `/g/<app>` page; its Copy link and Markdown options |
-| Ease or difficulty | Rating and one-sentence verdict at the top |
-| Time and effort, including approval waits | The three milestones |
-| Requirements and nuances | "The choice", requirements and traps. Gmail is the best example |
-| What an agent can do and where you take over | The owner on each step; "Copy brief for your coding agent" |
-| Where to start, what next, what if blocked | The next-step pointer, "If you get stuck", the drafted provider message |
+| Ease or difficulty | The forecast panel: colour, signal and launch date. The rating is in the Markdown version |
+| Time and effort, including approval waits | The forecast timeline: your work and their review, per milestone |
+| Requirements and nuances | The question in the forecast, "Have ready" and "Watch out". Gmail is the best example |
+| What an agent can do and where you take over | The owner on each step; "Copy prompt for my agent" and "Copy plan for my agent" |
+| Where to start, what next, what if blocked | The step player, "I'm stuck", and the drafted provider email under "Still unknown" |
 | A live agent for any app | Search for something outside the library (full guide needs a key) |
-| Tested, sourced and uncertain kept apart | Labels on every claim; "What we could not confirm" |
+| Tested, sourced and uncertain kept apart | Labels that open to show the quote; "Still unknown" |
 | A sample checked against reality | `/method` and [docs/VERIFICATION.md](docs/VERIFICATION.md): 93 quotes confirmed, plus what checking changed |
 | No credentials in the submission | `.env` is ignored; the key is read from the environment |
 
 ## Limitations
 
+- The redesign was checked by script and by eye, not with users or a screen reader.
+- A forecast is an estimate. It leaves out time spent winning first users (Slack) and waiting for customers' admins (GitHub).
 - **The live agent has not run against a real model yet.** Its loop and checks pass tests with a scripted model. Quality, speed and cost are unmeasured.
 - The six library guides were researched and drafted with Claude Code, not by the in-app agent. They went through the same quote and label checks.
 - No provider app was created and no review submitted, so menu names come from docs.

@@ -5,7 +5,7 @@ import { readPage } from './net.js';
 import { probeDiscovery, probeToken } from './probe.js';
 
 const MAX_PAGES = 14;
-const TOPICS = [
+export const TOPICS = [
   { topic: 'Review and approval', re: /\b(app review|review process|submit (your|the) (app|integration|application)|must be (approved|reviewed|verified)|approval (process|is required)|before (it|your app) can be (published|used))\b/i },
   { topic: 'Waiting time', not: /token|session|code|trial/i, re: /\b(\d+\s*(-|–|to)\s*)?\d+\s+(business |working )?(days|weeks)\b.*\b(review|approv|verif|respon|process)|\b(review|approv|verif)\w*\b.*\b\d+\s+(business |working )?(days|weeks)\b/i },
   { topic: 'Limits before approval', not: /not limited to/i, re: /\b(limited to|up to|maximum of)\b.{0,50}\b(users|installs|installations|accounts|workspaces|test users)\b|\b(unverified|unlisted|unpublished|development mode|draft) (app|mode)/i },

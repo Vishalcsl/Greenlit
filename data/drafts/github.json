@@ -64,20 +64,20 @@
   }
  ],
  "decision": {
-  "question": "OAuth app or GitHub App?",
+  "question": "Which kind of app?",
   "options": [
-   {
-    "label": "GitHub App",
-    "effect": "GitHub’s own recommendation. Fine-grained permissions and repository choice, so it is an easier request for a security-minded owner.",
-    "evidence": [
-     "S5"
-    ]
-   },
    {
     "label": "OAuth app",
     "effect": "Simpler, and acts only as the user. Issues, pull requests or anything in a private repository needs the broad repo scope.",
     "evidence": [
      "S6"
+    ]
+   },
+   {
+    "label": "GitHub App",
+    "effect": "GitHub’s own recommendation. Fine-grained permissions and repository choice, so it is an easier request for a security-minded owner.",
+    "evidence": [
+     "S5"
     ]
    }
   ]
@@ -97,7 +97,7 @@
    "title": "Register the app",
    "milestone": "self",
    "owner": "you",
-   "detail": "Settings > Developer settings > OAuth apps > New OAuth App. Enter application name, homepage URL and authorization callback URL. You can add up to 10 callback URLs, so add local and production now.",
+   "detail": "Go to Settings > Developer settings, then OAuth apps or GitHub Apps. Enter the name, homepage URL and callback URL. OAuth apps take up to 10 callback URLs, so add local and production now.",
    "url": "https://github.com/settings/developers",
    "evidence": [
     "S2",

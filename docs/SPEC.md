@@ -1,6 +1,7 @@
 # Greenlit: product and engineering spec
 
-Written before the build. Where the build changed the plan, see "Key decisions" in the README.
+Written before the build. The interface was later redesigned around a launch forecast and a
+step player, so section names and the file list below are the original plan. The README describes what shipped.
 
 ## Hypothesis
 
