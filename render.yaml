@@ -1,0 +1,21 @@
+# Render blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: greenlit
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false # entered in the dashboard, never in the repository
+      - key: NODE_VERSION
+        value: "24"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: GENERATIONS_PER_HOUR
+        value: "20"
+    # The free plan loses generated guides on restart. For permanent links, use a paid plan and add:
+    # disk: { name: guides, mountPath: /var/data, sizeGB: 1 }
+    # and set DATA_DIR to /var/data

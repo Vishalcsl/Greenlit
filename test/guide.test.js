@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { isPublicAddress, parsePublicUrl, htmlToText } from '../src/net.js';
+import { quoteOnPage, finaliseGuide, validateGuide, pageStore, formatDays, formatMinutes, totals } from '../src/guide.js';
+import { parseQuery, slugify } from '../src/store.js';
+import { excerpt } from '../src/agent.js';
+import { draft, PAGE, URL_A } from './fixture.js';
+
+const pages = () => { const p = pageStore(); p.add(URL_A, PAGE); return p; };
+
+test('private and local addresses are refused', () => {
+  for (const ip of ['127.0.0.1', '10.1.2.3', '172.16.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1']) assert.equal(isPublicAddress(ip), false, ip);
+  assert.equal(isPublicAddress('93.184.216.34'), true);
+  for (const url of ['file:///etc/passwd', 'ftp://example.com', 'https://user:pass@example.com', 'http://localhost:3000']) assert.throws(() => parsePublicUrl(url), undefined, url);
+});
+
+test('scripts are dropped when a page is turned into text', () => {
+  const text = htmlToText('<p>Hello&nbsp;there &amp; welcome</p><script>alert(1)</script>');
+  assert.match(text, /Hello.there & welcome/);
+  assert.doesNotMatch(text, /alert/);
+});
+
+test('a quote counts only when the page really says it', () => {
+  assert.ok(quoteOnPage('Review takes 5 business days  on average', PAGE.text));
+  assert.ok(!quoteOnPage('Review takes 3 business days on average', PAGE.text));
+  assert.ok(!quoteOnPage('Review', PAGE.text), 'short fragments prove nothing');
+});
+
+test('labels come from checked evidence, not from the writer', () => {
+  const raw = draft();
+  raw.evidence.push({ id: 'S2', kind: 'documented', url: URL_A, quote: 'Every app is approved within one hour.' });
+  raw.steps[0].evidence = ['S2', 'T9'];
+  raw.steps[1].evidence = ['T1'];
+  const { guide, rejected } = finaliseGuide(raw, { pages: pages(), probes: [{ id: 'T1', ok: true, target: 'x', result: 'y' }, { id: 'T2', ok: false, target: 'x', result: 'z' }] });
+  assert.deepEqual(rejected.map((e) => e.id), ['S2']);
+  assert.deepEqual(guide.steps[0].kinds, ['estimate'], 'a false quote and an invented test leave only judgement');
+  assert.deepEqual(guide.steps[1].kinds, ['tested']);
+  assert.deepEqual(guide.milestones[2].kinds, ['documented']);
+});
+
+test('a wait time without a source becomes unknown', () => {
+  const raw = draft();
+  raw.milestones[2].evidence = ['T1']; // a live endpoint says nothing about review time
+  const { guide } = finaliseGuide(raw, { pages: pages(), probes: [{ id: 'T1', ok: true, target: 'x', result: 'y' }] });
+  assert.equal(guide.milestones[2].waitDays, null);
+  assert.equal(formatDays(guide.milestones[2].waitDays), 'Unknown');
+  assert.equal(totals(guide).wait, null);
+});
+
+test('a forum cannot pass as provider documentation', () => {
+  const store = pageStore();
+  const url = 'https://stackoverflow.com/q/1';
+  store.add(url, { ...PAGE, url });
+  const raw = draft();
+  raw.evidence[0].url = url;
+  assert.equal(finaliseGuide(raw, { pages: store }).guide.evidence[0].kind, 'reported');
+});
+
+test('unsafe links are removed', () => {
+  const raw = { ...draft(), startUrl: 'javascript:alert(1)' };
+  raw.steps[0].url = 'http://127.0.0.1/admin';
+  const { guide } = finaliseGuide(raw, { pages: pages() });
+  assert.equal(guide.startUrl, '');
+  assert.equal(guide.steps[0].url, '');
+});
+
+test('malformed drafts are explained, not accepted', () => {
+  assert.deepEqual(validateGuide(draft()), []);
+  const raw = draft();
+  delete raw.verdict;
+  raw.steps[0].owner = 'robot';
+  assert.match(validateGuide(raw).join(), /verdict: missing.*owner: must be one of/);
+  const swapped = draft();
+  swapped.milestones[0].handsOnMinutes = [60, 10];
+  assert.match(validateGuide(swapped).join(), /low, high/);
+});
+
+test('app names and websites are understood', () => {
+  assert.equal(parseQuery('https://www.Notion.so/product').domain, 'notion.so');
+  assert.deepEqual(parseQuery('  Google   Drive '), { query: 'Google Drive', domain: null });
+  for (const bad of ['', '???', 'x'.repeat(121), 'http://127.0.0.1/', 'http://localhost']) assert.ok(parseQuery(bad).error, bad);
+  assert.equal(slugify('Café & Co.'), 'cafe-and-co');
+});
+
+test('times read naturally', () => {
+  assert.equal(formatMinutes([30, 60]), '30–60 min');
+  assert.equal(formatMinutes([576, 1632]), '1–3 working days');
+  assert.equal(formatDays([0, 0]), 'None');
+  assert.equal(formatDays([28, 42]), '4–6 weeks');
+});
+
+test('long pages keep the part that was asked for', () => {
+  const text = `${'a '.repeat(20000)}approval takes ten days${' b'.repeat(20000)}`;
+  assert.match(excerpt(text, ['approval']), /approval takes ten days/);
+});

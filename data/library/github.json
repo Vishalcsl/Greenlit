@@ -1,0 +1,421 @@
+{
+ "slug": "github",
+ "category": "Developer tools",
+ "challenge": "Easy to create, blocked by customer organisations",
+ "source": "library",
+ "outcome": "oauth",
+ "name": "GitHub",
+ "domain": "github.com",
+ "verdict": "You can be live in a few hours with no GitHub review. The real gate is each customer’s organisation owner, who must approve your app.",
+ "difficulty": "easy",
+ "startUrl": "https://github.com/settings/developers",
+ "milestones": [
+  {
+   "id": "self",
+   "handsOnMinutes": [
+    15,
+    30
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Registering an app gives you a client ID and secret. Connect your own account straight away.",
+   "evidence": [
+    "S1",
+    "S2"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "id": "pilot",
+   "handsOnMinutes": [
+    30,
+    90
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Personal accounts can authorise immediately. Organisation data needs an owner’s approval in each organisation.",
+   "evidence": [
+    "S1",
+    "S3"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "id": "public",
+   "handsOnMinutes": [
+    60,
+    180
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "GitHub’s registration steps include no review. Budget time for customers’ owners to approve you, which is outside your control.",
+   "evidence": [
+    "S1",
+    "S4"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  }
+ ],
+ "decision": {
+  "question": "OAuth app or GitHub App?",
+  "options": [
+   {
+    "label": "GitHub App",
+    "effect": "GitHub’s own recommendation. Fine-grained permissions and repository choice, so it is an easier request for a security-minded owner.",
+    "evidence": [
+     "S5"
+    ],
+    "kinds": [
+     "documented"
+    ]
+   },
+   {
+    "label": "OAuth app",
+    "effect": "Simpler, and acts only as the user. Issues, pull requests or anything in a private repository needs the broad repo scope.",
+    "evidence": [
+     "S6"
+    ],
+    "kinds": [
+     "documented"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Choose OAuth app or GitHub App",
+   "milestone": "self",
+   "owner": "you",
+   "detail": "Decide whether your agent acts only as the signed-in user (OAuth app) or also on its own (GitHub App). Changing later means every user reconnects.",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+   "evidence": [
+    "S5"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Register the app",
+   "milestone": "self",
+   "owner": "you",
+   "detail": "Settings > Developer settings > OAuth apps > New OAuth App. Enter application name, homepage URL and authorization callback URL. You can add up to 10 callback URLs, so add local and production now.",
+   "url": "https://github.com/settings/developers",
+   "evidence": [
+    "S2",
+    "S7"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Build the connect flow with token refresh",
+   "milestone": "self",
+   "owner": "agent",
+   "detail": "Send users to /login/oauth/authorize with state and a PKCE S256 challenge. Exchange the code, then store both tokens. Refresh before the eight-hour expiry.",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+   "evidence": [
+    "S8"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Handle the failure responses",
+   "milestone": "pilot",
+   "owner": "agent",
+   "detail": "Treat a 404 from the token endpoint as a likely wrong client ID, not a wrong URL. Handle denied consent and expired codes (10 minutes).",
+   "url": "",
+   "evidence": [
+    "T2",
+    "S9"
+   ],
+   "kinds": [
+    "tested",
+    "documented"
+   ]
+  },
+  {
+   "title": "Test with a real organisation",
+   "milestone": "pilot",
+   "owner": "you",
+   "detail": "Create a free organisation, leave the default restrictions on, and connect as a normal member. You will see exactly what customers see.",
+   "url": "https://github.com/organizations/plan",
+   "evidence": [
+    "S4"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Write the note your customers send to their owner",
+   "milestone": "public",
+   "owner": "agent",
+   "detail": "Draft a short page: what the app reads and writes, which scopes and why, how to approve it. Link to it from your “no repositories found” screen.",
+   "url": "",
+   "evidence": [],
+   "kinds": [
+    "estimate"
+   ]
+  },
+  {
+   "title": "Get approval in each organisation",
+   "milestone": "public",
+   "owner": "provider",
+   "detail": "The member requests access and the owner gets a notification. This is the customer’s decision, so nothing you submit to GitHub speeds it up.",
+   "url": "",
+   "evidence": [
+    "S3"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "text": "A GitHub account, or admin access to the organisation that should own the app",
+   "evidence": [
+    "S1"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "text": "A public homepage URL and an app name you are happy for users to see",
+   "evidence": [
+    "S10"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "text": "A callback URL for each environment",
+   "evidence": [
+    "S7"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  }
+ ],
+ "gotchas": [
+  {
+   "title": "Tokens expire after eight hours",
+   "detail": "New apps expire user tokens by default. Code written for GitHub’s older non-expiring tokens breaks the same day. Store the refresh token from day one.",
+   "evidence": [
+    "S8",
+    "S11"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "You cannot opt out from 5 January 2027",
+   "detail": "Newly registered apps will only support expiring tokens after that date. Do not build around switching it off.",
+   "evidence": [
+    "S12"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Connected, but nothing shows up",
+   "detail": "A user can authorise successfully and still see no private organisation data, because restrictions are on by default in new organisations.",
+   "evidence": [
+    "S4",
+    "S13"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "symptom": "Token exchange returns HTTP 404 “Not Found”",
+   "action": "Check the client ID first. In our test a made-up client ID gave exactly this from the correct URL.",
+   "evidence": [
+    "T2"
+   ],
+   "kinds": [
+    "tested"
+   ]
+  },
+  {
+   "symptom": "Private organisation repositories are missing",
+   "action": "The organisation has not approved your app. Show the user how to request approval from an owner.",
+   "evidence": [
+    "S3",
+    "S13"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "symptom": "A customer refuses the repo scope",
+   "action": "Move to a GitHub App so the owner can pick repositories and narrower permissions.",
+   "evidence": [
+    "S5"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Is there a limit on how many users can authorise one OAuth app before GitHub reviews it?",
+   "why": "The registration docs do not mention one. We found no source that rules it out."
+  }
+ ],
+ "evidence": [
+  {
+   "id": "S1",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+   "quote": "You can create and register an OAuth app under your personal account or under any organization you have administrative access to.",
+   "title": "Creating an OAuth app - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S2",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+   "quote": "In \"Authorization callback URL\", type the callback URL of your app.",
+   "title": "Creating an OAuth app - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S3",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+   "quote": "Users can request owner approval for OAuth apps they'd like to use, and organization owners receive a notification of pending requests.",
+   "title": "About OAuth app access restrictions - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S4",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+   "quote": "When you create a new organization, OAuth app access restrictions are enabled by default.",
+   "title": "About OAuth app access restrictions - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S5",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+   "quote": "In general, GitHub Apps are preferred over OAuth apps.",
+   "title": "Differences between GitHub Apps and OAuth apps - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S6",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+   "quote": "OAuth apps need to request the repo scope to get access to issues, pull requests, or anything owned by the repository.",
+   "title": "Differences between GitHub Apps and OAuth apps - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S7",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+   "quote": "You can enter up to 10 callback URLs.",
+   "title": "Creating an OAuth app - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S8",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+   "quote": "The access token expires after eight hours, and the refresh token expires after six months without use.",
+   "title": "Authorizing OAuth apps - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S9",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+   "quote": "The temporary code will expire after 10 minutes.",
+   "title": "Authorizing OAuth apps - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S10",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+   "quote": "Only use information in your OAuth app that you consider public.",
+   "title": "Creating an OAuth app - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S11",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+   "quote": "it is enabled by default. You can deselect Expire user access tokens",
+   "title": "Creating an OAuth app - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S12",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+   "quote": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens.",
+   "title": "Creating an OAuth app - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "id": "S13",
+   "kind": "documented",
+   "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+   "quote": "API access to private organization resources is not available for unapproved OAuth apps.",
+   "title": "About OAuth app access restrictions - GitHub Docs",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  }
+ ],
+ "probes": [
+  {
+   "type": "discovery",
+   "target": "github.com",
+   "ok": false,
+   "result": "No OAuth discovery document published on this host",
+   "id": "T1",
+   "kind": "tested",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  },
+  {
+   "type": "token",
+   "target": "https://github.com/login/oauth/access_token",
+   "url": "https://github.com/login/oauth/access_token",
+   "ok": true,
+   "status": 404,
+   "error": "Not Found",
+   "result": "Live. A fake client and code returned HTTP 404 with error \"Not Found\".",
+   "id": "T2",
+   "kind": "tested",
+   "checkedAt": "2026-12-06T22:04:54.234Z"
+  }
+ ]
+}

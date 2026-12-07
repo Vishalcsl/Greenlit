@@ -1,0 +1,314 @@
+{
+ "outcome": "oauth",
+ "name": "Linear",
+ "domain": "linear.app",
+ "category": "Project management",
+ "challenge": "An agent can pre-fill almost everything",
+ "probePlan": {
+  "hosts": [
+   "api.linear.app",
+   "mcp.linear.app"
+  ],
+  "tokenEndpoint": "https://api.linear.app/oauth/token"
+ },
+ "verdict": "One of the quickest. An agent can prepare the whole app as a link, you click Create, and any workspace can then install it.",
+ "difficulty": "easy",
+ "startUrl": "https://linear.app/settings/api/applications/new",
+ "milestones": [
+  {
+   "id": "self",
+   "handsOnMinutes": [
+    10,
+    25
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Open a pre-filled link, create the app, connect your own workspace.",
+   "evidence": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "pilot",
+   "handsOnMinutes": [
+    20,
+    60
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Set distribution to public and any workspace can install. The default is private, limited to yours.",
+   "evidence": [
+    "S3",
+    "S4"
+   ]
+  },
+  {
+   "id": "public",
+   "handsOnMinutes": [
+    15,
+    60
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "The same setting covers everyone. Being listed in Linear’s directory is optional and separate.",
+   "evidence": [
+    "S3",
+    "S5"
+   ]
+  }
+ ],
+ "decision": {
+  "question": "Should your agent act as the user or as itself?",
+  "options": [
+   {
+    "label": "actor=user (default)",
+    "effect": "Issues and comments appear as the person who connected. Each user authorises for themselves.",
+    "evidence": [
+     "S6"
+    ]
+   },
+   {
+    "label": "actor=app",
+    "effect": "Work appears under your app’s name. Linear recommends this for agents and service accounts.",
+    "evidence": [
+     "S7"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Create a separate workspace to own the app",
+   "milestone": "self",
+   "owner": "you",
+   "detail": "Make a workspace just for this. Every admin in it can manage the app, so access does not depend on one person’s account.",
+   "url": "https://linear.app/join",
+   "evidence": [
+    "S8"
+   ]
+  },
+  {
+   "title": "Generate a pre-filled setup link",
+   "milestone": "self",
+   "owner": "agent",
+   "detail": "Build a linear.app/settings/api/applications/new link with distribution=public, oauth.client_name, oauth.client_uri and each oauth.redirect_uris. Keep the JSON manifest in your repository.",
+   "url": "https://linear.app/developers/oauth-app-manifests",
+   "evidence": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "title": "Open the link and create the app",
+   "milestone": "self",
+   "owner": "you",
+   "detail": "Sign in, check the values, create. Copy the client ID and secret into your secret store.",
+   "url": "https://linear.app/settings/api/applications/new",
+   "evidence": [
+    "S2"
+   ]
+  },
+  {
+   "title": "Build the connect flow",
+   "milestone": "self",
+   "owner": "agent",
+   "detail": "Request only the scopes you need: read is always included. issues:create or comments:create is narrower than write. Use state and PKCE.",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "evidence": [
+    "S9",
+    "T1"
+   ]
+  },
+  {
+   "title": "Add refresh with a lock",
+   "milestone": "pilot",
+   "owner": "agent",
+   "detail": "Access tokens last 24 hours. Each refresh returns a new pair, so save both together and let only one process refresh at a time.",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "evidence": [
+    "S10",
+    "S11"
+   ]
+  },
+  {
+   "title": "Connect a second workspace",
+   "milestone": "pilot",
+   "owner": "you",
+   "detail": "Install from a workspace that does not own the app. This catches an app left on private.",
+   "url": "",
+   "evidence": [
+    "S3",
+    "S4"
+   ]
+  },
+  {
+   "title": "Submit to the integration directory (optional)",
+   "milestone": "public",
+   "owner": "you",
+   "detail": "Only for discovery. Users can already connect without it.",
+   "url": "https://linear.app/developers/integration-directory",
+   "evidence": [
+    "S5"
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "text": "A Linear workspace where you are an admin",
+   "evidence": [
+    "S8"
+   ]
+  },
+  {
+   "text": "Redirect URLs, app name and homepage, which an agent can put into the link",
+   "evidence": [
+    "S1"
+   ]
+  }
+ ],
+ "gotchas": [
+  {
+   "title": "Private is the default",
+   "detail": "An app works perfectly for you and fails for your first customer if distribution was never set to public.",
+   "evidence": [
+    "S4"
+   ]
+  },
+  {
+   "title": "Idle users get logged out after 30 days",
+   "detail": "A refresh token expires 30 days after it is issued, and API calls do not extend it. Refresh on a schedule, not only when the user is active.",
+   "evidence": [
+    "S12"
+   ]
+  },
+  {
+   "title": "Older tutorials skip refresh",
+   "detail": "All apps moved to the refresh token system on 1 April 2026. Earlier example code may never refresh.",
+   "evidence": [
+    "S13"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "symptom": "“invalid_client” from the token endpoint",
+   "action": "The client ID or secret is wrong, or from another app. We got this with a made-up client.",
+   "evidence": [
+    "T3"
+   ]
+  },
+  {
+   "symptom": "A refresh succeeded but you lost the response",
+   "action": "Retry with the same refresh token within 30 minutes to recover the new pair.",
+   "evidence": [
+    "S14"
+   ]
+  },
+  {
+   "symptom": "You only need Linear’s MCP tools, not its full API",
+   "action": "Linear’s MCP server advertises self-service client registration, so you may not need this app. Register that client yourself.",
+   "evidence": [
+    "T2"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Is there any review or install limit for an app with public distribution?",
+   "why": "The docs show a setting, not a review step. They do not explicitly say there is none."
+  }
+ ],
+ "evidence": [
+  {
+   "id": "S1",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-app-manifests",
+   "quote": "OAuth app manifests let developers define a Linear OAuth app as structured data instead of filling the form manually."
+  },
+  {
+   "id": "S2",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-app-manifests",
+   "quote": "Use URL parameters when you want to send someone directly to a pre-filled app setup page."
+  },
+  {
+   "id": "S3",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-app-manifests",
+   "quote": "Whether the app should be available only in the current workspace or installable by other workspaces."
+  },
+  {
+   "id": "S4",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-app-manifests",
+   "quote": "Allowed values: private, public Default: private"
+  },
+  {
+   "id": "S5",
+   "kind": "documented",
+   "url": "https://linear.app/developers/integration-directory",
+   "quote": "You can also build your own integrations and submit them to the directory."
+  },
+  {
+   "id": "S6",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "quote": "Resources are created as the user who authorized the application."
+  },
+  {
+   "id": "S7",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "quote": "Resources are created as the application. Use this for agents and service accounts."
+  },
+  {
+   "id": "S8",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "quote": "It is highly recommended you create a workspace for the purpose of managing the OAuth2 Application, as each admin user will have access."
+  },
+  {
+   "id": "S9",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "quote": "If your application only needs to create comments, use a more targeted scope"
+  },
+  {
+   "id": "S10",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "quote": "The access token is valid for 24 hours and will need to be refreshed when it expires."
+  },
+  {
+   "id": "S11",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "quote": "Save the returned credentials together and coordinate refreshes across processes sharing an authorization."
+  },
+  {
+   "id": "S12",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "quote": "Each refresh token expires 30 days after issuance."
+  },
+  {
+   "id": "S13",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "quote": "All OAuth2 applications were migrated to the new refresh token system on April 1, 2026."
+  },
+  {
+   "id": "S14",
+   "kind": "documented",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "quote": "retry with the same refresh token within 30 minutes of the original successful refresh to recover the replacement credentials."
+  }
+ ]
+}

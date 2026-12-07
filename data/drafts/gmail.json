@@ -1,0 +1,423 @@
+{
+ "outcome": "oauth",
+ "name": "Gmail",
+ "domain": "gmail.com",
+ "category": "Email",
+ "challenge": "One scope decides days or months",
+ "probePlan": {
+  "hosts": [
+   "accounts.google.com"
+  ],
+  "tokenEndpoint": "https://oauth2.googleapis.com/token"
+ },
+ "verdict": "Working for you today. Reading users’ mail means about six weeks of review plus a yearly third-party security assessment. Sending only is far lighter.",
+ "difficulty": "hard",
+ "startUrl": "https://console.cloud.google.com/auth/overview",
+ "milestones": [
+  {
+   "id": "self",
+   "handsOnMinutes": [
+    30,
+    60
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Create a project, set the audience to External, add yourself as a test user.",
+   "evidence": [
+    "S1"
+   ]
+  },
+  {
+   "id": "pilot",
+   "handsOnMinutes": [
+    30,
+    90
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Up to 100 named test users. Their access dies after seven days, so this suits demos, not a real pilot.",
+   "evidence": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "public",
+   "handsOnMinutes": [
+    960,
+    4800
+   ],
+   "waitDays": [
+    42,
+    42
+   ],
+   "note": "For an app that reads mail. This is Google’s estimate for the review, not a promise. Assessment cost is agreed with the assessor.",
+   "evidence": [
+    "S3",
+    "S4",
+    "S5"
+   ]
+  }
+ ],
+ "decision": {
+  "question": "What does your agent do with email?",
+  "options": [
+   {
+    "label": "Only sends: gmail.send",
+    "effect": "A sensitive scope, not a restricted one. Google expects about 10 business days.",
+    "evidence": [
+     "S6",
+     "S7"
+    ]
+   },
+   {
+    "label": "Reads, drafts or edits: gmail.readonly, gmail.compose, gmail.modify",
+    "effect": "Restricted scopes. About six weeks, plus a yearly assessment if a server stores or transmits the data. Drafting counts, even if you never send.",
+    "evidence": [
+     "S3",
+     "S8",
+     "S9"
+    ]
+   },
+   {
+    "label": "Only people in your own Google organisation",
+    "effect": "Set the audience to Internal. Internal use is an exception to verification.",
+    "evidence": [
+     "S10"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Cut your scopes before anything else",
+   "milestone": "self",
+   "owner": "agent",
+   "detail": "Map each feature to the narrowest Gmail scope. If you can launch with gmail.send only, do it and add reading later.",
+   "url": "https://developers.google.com/workspace/gmail/api/auth/scopes?hl=en",
+   "evidence": [
+    "S6",
+    "S8"
+   ]
+  },
+  {
+   "title": "Create a project and configure the audience",
+   "milestone": "self",
+   "owner": "you",
+   "detail": "In Google Auth Platform, set branding, then Audience: External, status Testing. Add your account as a test user. Do not choose Personal: it can never become External.",
+   "url": "https://console.cloud.google.com/auth/overview",
+   "evidence": [
+    "S1",
+    "S11"
+   ]
+  },
+  {
+   "title": "Build the connect flow",
+   "milestone": "self",
+   "owner": "agent",
+   "detail": "Create a Web application client with an exact redirect URI. Request offline access and store the refresh token. Use PKCE, which the discovery document lists.",
+   "url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+   "evidence": [
+    "T1"
+   ]
+  },
+  {
+   "title": "Demo to test users",
+   "milestone": "pilot",
+   "owner": "you",
+   "detail": "Add up to 100 accounts by email. Tell them they will need to reconnect every seven days.",
+   "url": "https://console.cloud.google.com/auth/audience",
+   "evidence": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "title": "Draft the verification pack",
+   "milestone": "public",
+   "owner": "agent",
+   "detail": "Write a specific reason for each scope, a privacy policy on your own domain that says how Gmail data is used, stored and shared, and a script for the demo video.",
+   "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+   "evidence": [
+    "S12",
+    "S13"
+   ]
+  },
+  {
+   "title": "Verify your domain and record the video",
+   "milestone": "public",
+   "owner": "you",
+   "detail": "Verify ownership in Search Console. Record the full consent flow in English, then each scope being used. Upload to YouTube as Unlisted.",
+   "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+   "evidence": [
+    "S13",
+    "S14"
+   ]
+  },
+  {
+   "title": "Get assessor quotes early",
+   "milestone": "public",
+   "owner": "you",
+   "detail": "If you use restricted scopes from a server, contact several approved assessors before you submit. You pay them, not Google.",
+   "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+   "evidence": [
+    "S5",
+    "S15"
+   ]
+  },
+  {
+   "title": "Submit, and answer Google quickly",
+   "milestone": "public",
+   "owner": "you",
+   "detail": "Submit in the Verification Center. Google’s estimate depends on how fast you reply.",
+   "url": "https://console.cloud.google.com/auth/verification",
+   "evidence": [
+    "S4"
+   ]
+  },
+  {
+   "title": "Wait for brand, then scope review",
+   "milestone": "public",
+   "owner": "provider",
+   "detail": "Brand checks come first, at 2 to 3 business days. Then the restricted review and the assessment.",
+   "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+   "evidence": [
+    "S3",
+    "S16"
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "text": "A domain you own, verified in Search Console",
+   "evidence": [
+    "S14"
+   ]
+  },
+  {
+   "text": "A home page and privacy policy on that same domain",
+   "evidence": [
+    "S12"
+   ]
+  },
+  {
+   "text": "A YouTube demo video showing the consent flow",
+   "evidence": [
+    "S13"
+   ]
+  },
+  {
+   "text": "A budget for a yearly independent assessment if a server touches restricted data",
+   "evidence": [
+    "S9",
+    "S5"
+   ]
+  }
+ ],
+ "gotchas": [
+  {
+   "title": "Test access expires after seven days",
+   "detail": "Refresh tokens issued in Testing die a week after consent. It looks like a bug in your code and is not.",
+   "evidence": [
+    "S2"
+   ]
+  },
+  {
+   "title": "The 100-user cap is for life",
+   "detail": "Published but unverified apps can get 100 users in total. It never resets, so do not spend it on casual testers.",
+   "evidence": [
+    "S17"
+   ]
+  },
+  {
+   "title": "Drafting email counts as restricted",
+   "detail": "An agent that only writes drafts still needs gmail.compose. One developer finished verification and then learned about the assessment.",
+   "evidence": [
+    "S8",
+    "S18"
+   ]
+  },
+  {
+   "title": "The assessment comes back every year",
+   "detail": "You must recertify at least every 12 months to keep access.",
+   "evidence": [
+    "S19"
+   ]
+  },
+  {
+   "title": "A failed review can cut off users",
+   "detail": "If rejected, existing access through the unapproved scopes stops working.",
+   "evidence": [
+    "S20"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "symptom": "invalid_grant about a week after connecting",
+   "action": "Your app is probably in Testing. Reconnect for now. Publishing lifts the test-mode expiry but starts the 100-user cap.",
+   "evidence": [
+    "S2",
+    "S17"
+   ]
+  },
+  {
+   "symptom": "“invalid_client: The OAuth client was not found”",
+   "action": "Wrong client ID, or a deleted client. We got this error with a made-up client.",
+   "evidence": [
+    "T2"
+   ]
+  },
+  {
+   "symptom": "Users see an “unverified app” screen",
+   "action": "You are requesting a sensitive or restricted scope that is not approved. Remove it or submit for verification.",
+   "evidence": [
+    "S17"
+   ]
+  },
+  {
+   "symptom": "You cannot afford the assessment",
+   "action": "Launch with gmail.send, serve one organisation as Internal, or start on a managed OAuth app.",
+   "evidence": [
+    "S6",
+    "S10"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "How much will the security assessment cost for our app, and how long will it take?",
+   "why": "Google leaves price to the assessor. We found no official figure."
+  },
+  {
+   "question": "Does our app qualify for a lower assessment tier?",
+   "why": "The tier depends on your data and users, and it changes the cost."
+  }
+ ],
+ "evidence": [
+  {
+   "id": "S1",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+   "quote": "Projects configured with a publishing status of Testing are limited to up to 100 test users listed in the OAuth consent screen."
+  },
+  {
+   "id": "S2",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+   "quote": "Authorizations by a test user will expire seven days from the time of consent."
+  },
+  {
+   "id": "S3",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+   "quote": "An additional Security assessment is required to demonstrate a minimum level of capability in handling data securely and deleting user data upon user request. 6 weeks"
+  },
+  {
+   "id": "S4",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+   "quote": "these estimates are not guaranteed and will vary based on developer responsiveness"
+  },
+  {
+   "id": "S5",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+   "quote": "The cost for such a service is agreed on between the developer and the assessor without any involvement from Google."
+  },
+  {
+   "id": "S6",
+   "kind": "documented",
+   "url": "https://developers.google.com/workspace/gmail/api/auth/scopes?hl=en",
+   "quote": "https://www.googleapis.com/auth/gmail.send Send email on your behalf. Restricted scopes"
+  },
+  {
+   "id": "S7",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+   "quote": "to protect user data per the Google API policy and the Additional Requirements for Specific API Scopes. 10 Business days"
+  },
+  {
+   "id": "S8",
+   "kind": "documented",
+   "url": "https://developers.google.com/workspace/gmail/api/auth/scopes?hl=en",
+   "quote": "https://www.googleapis.com/auth/gmail.compose"
+  },
+  {
+   "id": "S9",
+   "kind": "documented",
+   "url": "https://developers.google.com/workspace/gmail/api/auth/scopes?hl=en",
+   "quote": "If you store restricted scope data on servers (or transmit), then you must go through a security assessment."
+  },
+  {
+   "id": "S10",
+   "kind": "documented",
+   "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+   "quote": "Exceptions to verification requirements include personal use, development/testing/staging environments, service-owned data only, internal use within an organization, and domain-wide installation."
+  },
+  {
+   "id": "S11",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+   "quote": "once a project is configured with a user type of Personal, it cannot be changed to External or Internal"
+  },
+  {
+   "id": "S12",
+   "kind": "documented",
+   "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+   "quote": "The privacy policy must be visible to users, hosted within the same domain as your application's home page"
+  },
+  {
+   "id": "S13",
+   "kind": "documented",
+   "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+   "quote": "Show the OAuth grant process that users will experience, in English."
+  },
+  {
+   "id": "S14",
+   "kind": "documented",
+   "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+   "quote": "Verify ownership of your project's authorized domains within the Google Search Console."
+  },
+  {
+   "id": "S15",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+   "quote": "We encourage our developers to reachout to multiple assessors to find what works best for them."
+  },
+  {
+   "id": "S16",
+   "kind": "documented",
+   "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+   "quote": "all apps must complete the brand verification step first, which typically takes 2-3 business days"
+  },
+  {
+   "id": "S17",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+   "quote": "The user cap applies over the entire lifetime of the project, and it cannot be reset or changed."
+  },
+  {
+   "id": "S18",
+   "kind": "reported",
+   "url": "https://news.ycombinator.com/item?id=50660286",
+   "quote": "Completed it, and now they want me to complete an ADA-CASA AL1 (formerly Tier 2) security assessment for my application."
+  },
+  {
+   "id": "S19",
+   "kind": "documented",
+   "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+   "quote": "complete a security assessment at least every 12 months after your assessor's Letter of Assessment (LOA) approval date."
+  },
+  {
+   "id": "S20",
+   "kind": "documented",
+   "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+   "quote": "access to the unapproved sensitive or restricted scopes in the app via OAuth will no longer work."
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+[
+ { "title": "Notion does not need a review before strangers connect", "detail": "We expected a security review for public integrations. Notion’s current guide says Marketplace submission or review is not required. The bigger risk is the installation scope, which cannot be changed after creation." },
+ { "title": "GitHub OAuth app tokens now expire", "detail": "We expected long-lived tokens, as older tutorials describe. GitHub now gives new apps eight-hour tokens by default and removes the opt-out for apps registered from 5 January 2027." },
+ { "title": "Google’s sensitive-scope timing is about 10 business days", "detail": "A search summary said 3 to 5 business days. When we opened Google’s own FAQ it said 10 business days, so the guide uses that. This is why search snippets never count as evidence here." },
+ { "title": "The checker rejected one of our own quotes", "detail": "The first Gmail draft quoted a scope description as “Send messages on your behalf”. The page says “Send email on your behalf”. The script flagged it and we corrected the draft." },
+ { "title": "A failed Slack login returns HTTP 200", "detail": "Our test sent a fake code and Slack answered 200 with ok: false. GitHub answered 404 for a fake client. Both would mislead a developer who only checks status codes, so both guides now say so." },
+ { "title": "Not verified: LinkedIn review times", "detail": "None of the five LinkedIn pages we read gives a timeline for either tier. The guide says Unknown and drafts the question to ask." },
+ { "title": "Not verified: what a Google security assessment costs", "detail": "Google says the price is between you and the assessor. We found no official figure, so the guide gives none." }
+]

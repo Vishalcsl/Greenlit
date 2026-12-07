@@ -1,0 +1,303 @@
+{
+ "outcome": "oauth",
+ "name": "Notion",
+ "domain": "notion.so",
+ "category": "Documents",
+ "challenge": "One irreversible choice on the first form",
+ "probePlan": {
+  "hosts": [
+   "api.notion.com",
+   "mcp.notion.com"
+  ],
+  "tokenEndpoint": "https://api.notion.com/v1/oauth/token"
+ },
+ "verdict": "No review is needed before strangers connect. Pick the right installation scope on the first form, because you cannot change it afterwards.",
+ "difficulty": "easy",
+ "startUrl": "https://www.notion.so/profile/integrations",
+ "milestones": [
+  {
+   "id": "self",
+   "handsOnMinutes": [
+    15,
+    30
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Create an OAuth integration and authorise your own workspace.",
+   "evidence": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "pilot",
+   "handsOnMinutes": [
+    30,
+    90
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Any workspace inside your installation scope can connect. Users choose which pages you can see.",
+   "evidence": [
+    "S1",
+    "S2",
+    "S3"
+   ]
+  },
+  {
+   "id": "public",
+   "handsOnMinutes": [
+    30,
+    120
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "With the scope set to any workspace, anyone can connect. A Marketplace listing is optional, with a reply in 5 to 10 business days.",
+   "evidence": [
+    "S2",
+    "S4"
+   ]
+  }
+ ],
+ "decision": {
+  "question": "Installation scope: any workspace, or selected ones?",
+  "options": [
+   {
+    "label": "Any workspace",
+    "effect": "Strangers can connect, and you can list on the Marketplace later.",
+    "evidence": [
+     "S1",
+     "S5"
+    ]
+   },
+   {
+    "label": "Selected workspaces",
+    "effect": "Fine for one customer or an internal tool. Going public later means a new integration, and every user reconnects.",
+    "evidence": [
+     "S5",
+     "S6"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Create the OAuth integration",
+   "milestone": "self",
+   "owner": "you",
+   "detail": "In the Developer portal, create a new OAuth integration. Enter your redirect URIs and choose Any workspace unless you are certain you will never go public.",
+   "url": "https://www.notion.so/profile/integrations",
+   "evidence": [
+    "S6"
+   ]
+  },
+  {
+   "title": "Build the connect flow",
+   "milestone": "self",
+   "owner": "agent",
+   "detail": "Send users to api.notion.com/v1/oauth/authorize. Exchange the code using HTTP Basic with the client ID and secret. Store both tokens.",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "evidence": [
+    "S7",
+    "T3"
+   ]
+  },
+  {
+   "title": "Design for partial access",
+   "milestone": "pilot",
+   "owner": "agent",
+   "detail": "Users pick the pages to share. Build an empty state that explains how to share more, rather than an error.",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "evidence": [
+    "S3"
+   ]
+  },
+  {
+   "title": "Handle cancelled consent",
+   "milestone": "pilot",
+   "owner": "agent",
+   "detail": "A user who cancels comes back to your redirect URI with an error parameter. Offer to try again.",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "evidence": [
+    "S8"
+   ]
+  },
+  {
+   "title": "Connect from a second workspace",
+   "milestone": "pilot",
+   "owner": "you",
+   "detail": "Use an account that does not own the integration. Share one page and check your app copes with seeing nothing else.",
+   "url": "",
+   "evidence": [
+    "S3"
+   ]
+  },
+  {
+   "title": "Submit a Marketplace listing (optional)",
+   "milestone": "public",
+   "owner": "you",
+   "detail": "Prepare name, description, category and images. You cannot edit while it waits, so finish everything first.",
+   "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+   "evidence": [
+    "S4",
+    "S9"
+   ]
+  },
+  {
+   "title": "Wait for the listing decision (optional)",
+   "milestone": "public",
+   "owner": "provider",
+   "detail": "Expect an email in 5 to 10 business days. If changes are needed you get feedback and can resubmit.",
+   "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+   "evidence": [
+    "S4"
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "text": "A Notion workspace and access to the Developer portal",
+   "evidence": []
+  },
+  {
+   "text": "A redirect URI for each environment",
+   "evidence": [
+    "S11"
+   ]
+  },
+  {
+   "text": "For a listing only: description, category, images and logo",
+   "evidence": [
+    "S10"
+   ]
+  }
+ ],
+ "gotchas": [
+  {
+   "title": "Installation scope is permanent",
+   "detail": "It is set when you create the integration. The wrong choice means starting again with a new client ID.",
+   "evidence": [
+    "S6",
+    "S5"
+   ]
+  },
+  {
+   "title": "“Connected” does not mean you can see everything",
+   "detail": "Access covers only the pages the user picked, plus their child pages. Expect this behind many “it is broken” reports.",
+   "evidence": [
+    "S3"
+   ]
+  },
+  {
+   "title": "Listing is not permission to operate",
+   "detail": "You do not need to wait for the Marketplace before launching.",
+   "evidence": [
+    "S2"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "symptom": "“invalid_client” with HTTP 401 at the token step",
+   "action": "Check the Basic header: base64 of clientID:clientSecret. We got this response with a made-up client.",
+   "evidence": [
+    "T3",
+    "S7"
+   ]
+  },
+  {
+   "symptom": "API returns nothing for a page the user can see",
+   "action": "The page was not shared with your integration. Ask the user to reopen the permission view and add it.",
+   "evidence": [
+    "S3"
+   ]
+  },
+  {
+   "symptom": "You only need Notion through MCP",
+   "action": "Notion’s MCP server advertises self-service client registration, which may remove the need for this app.",
+   "evidence": [
+    "T2"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Is there a limit on installs or requests for an integration that is not on the Marketplace?",
+   "why": "The docs say review is not required. They do not describe limits for unlisted integrations on the pages we read."
+  }
+ ],
+ "evidence": [
+  {
+   "id": "S1",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "quote": "An OAuth integration can be installed in any Notion workspace within its installation scope"
+  },
+  {
+   "id": "S2",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "quote": "You can start authorization as soon as you configure the integration’s client credentials and redirect URI; Marketplace submission or review is not required."
+  },
+  {
+   "id": "S3",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "quote": "Users can select which pages to give the connection access to, including both private and public pages available to them."
+  },
+  {
+   "id": "S4",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+   "quote": "After submission, expect to hear back from our team within 5-10 business days via email."
+  },
+  {
+   "id": "S5",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+   "quote": "Only public connections with an installation scope of Any workspace can be listed on the Marketplace."
+  },
+  {
+   "id": "S6",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "quote": "This can’t be changed after creation."
+  },
+  {
+   "id": "S7",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "quote": "The request is authorized using HTTP Basic Authentication."
+  },
+  {
+   "id": "S8",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "quote": "If the user denies access, they are redirected to the redirect_uri with an error query parameter."
+  },
+  {
+   "id": "S9",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+   "quote": "You can’t edit a listing while its submission is waiting for review."
+  },
+  {
+   "id": "S10",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+   "quote": "Listing images and logo"
+  },
+  {
+   "id": "S11",
+   "kind": "documented",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "quote": "including your redirect URI(s) under the OAuth configuration section"
+  }
+ ]
+}

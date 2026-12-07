@@ -1,0 +1,539 @@
+{
+ "slug": "linkedin",
+ "category": "Social",
+ "challenge": "The provider picks who gets in",
+ "source": "library",
+ "outcome": "oauth",
+ "name": "LinkedIn",
+ "domain": "linkedin.com",
+ "verdict": "Posting as a signed-in person is self-serve today. Managing company pages needs two approvals and a registered business, and we found no published timeline.",
+ "difficulty": "gated",
+ "startUrl": "https://www.linkedin.com/developers/apps",
+ "milestones": [
+  {
+   "id": "self",
+   "handsOnMinutes": [
+    30,
+    60
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Sign-in and posting as a member are open to all developers through the Products tab.",
+   "evidence": [
+    "S1"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "id": "pilot",
+   "handsOnMinutes": [
+    60,
+    180
+   ],
+   "waitDays": null,
+   "note": "For company pages. LinkedIn vets you for Development tier, which allows 500 requests per app and 100 per member.",
+   "evidence": [
+    "S2",
+    "S3"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "id": "public",
+   "handsOnMinutes": [
+    480,
+    960
+   ],
+   "waitDays": null,
+   "note": "For company pages. Standard tier needs a working integration, test credentials and a screen recording of every use case.",
+   "evidence": [
+    "S4",
+    "S5"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  }
+ ],
+ "decision": {
+  "question": "Whose content does your agent handle?",
+  "options": [
+   {
+    "label": "The signed-in person’s own posts",
+    "effect": "Add “Share on LinkedIn” yourself. It gives w_member_social with no special approval.",
+    "evidence": [
+     "S1",
+     "S6"
+    ],
+    "kinds": [
+     "documented"
+    ]
+   },
+   {
+    "label": "Company pages and their comments",
+    "effect": "Community Management API. Registered legal organisations with a commercial use case only, reviewed twice.",
+    "evidence": [
+     "S2",
+     "S7"
+    ],
+    "kinds": [
+     "documented"
+    ]
+   },
+   {
+    "label": "Sales Navigator, recruiting or compliance data",
+    "effect": "Separate partner programmes. Compliance access is closed. Consider dropping the feature.",
+    "evidence": [
+     "S8",
+     "S9"
+    ],
+    "kinds": [
+     "documented"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Check your use case is even allowed",
+   "milestone": "self",
+   "owner": "agent",
+   "detail": "Compare each feature with the open permissions and the restricted uses. If member posting covers it, stop there and launch.",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+   "evidence": [
+    "S1",
+    "S7"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Create a new app just for this product",
+   "milestone": "self",
+   "owner": "you",
+   "detail": "Use an app with no other API products if you want Community Management. Link it to your company’s LinkedIn Page. Do not use any part of the LinkedIn name.",
+   "url": "https://www.linkedin.com/developers/apps",
+   "evidence": [
+    "S10",
+    "S11"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Build the connect flow",
+   "milestone": "self",
+   "owner": "agent",
+   "detail": "Use an absolute HTTPS redirect URL with no # in it. Store the expiry: access tokens last 60 days.",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+   "evidence": [
+    "S12",
+    "S13"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Verify the app and your business email",
+   "milestone": "pilot",
+   "owner": "you",
+   "detail": "A super admin of the LinkedIn Page verifies the app. Use an address on your company domain: personal addresses fail vetting.",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "evidence": [
+    "S14",
+    "S17"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Draft the access request",
+   "milestone": "pilot",
+   "owner": "agent",
+   "detail": "Prepare legal name, registered address, website, privacy policy and a precise use case. Check that every detail matches your website.",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "evidence": [
+    "S15"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Submit for Development tier",
+   "milestone": "pilot",
+   "owner": "you",
+   "detail": "Read it twice before you send it. A rejected app cannot reapply, so you would start again with a new one.",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "evidence": [
+    "S16"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Wait for vetting",
+   "milestone": "pilot",
+   "owner": "provider",
+   "detail": "No timeline is published on the pages we read. Plan a launch that does not depend on it.",
+   "url": "",
+   "evidence": [
+    "S2"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Record the screencast and apply for Standard tier",
+   "milestone": "public",
+   "owner": "you",
+   "detail": "Show the full OAuth flow and each use case in the form. High resolution, downloadable, only your app on screen.",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "evidence": [
+    "S4",
+    "S5"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "text": "A registered legal organisation with a commercial use case",
+   "evidence": [
+    "S7"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "text": "A company LinkedIn Page, and a super admin who can verify the app",
+   "evidence": [
+    "S14"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "text": "A business email on your own domain",
+   "evidence": [
+    "S17"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "text": "For Standard tier: a finished integration, test credentials and a screencast",
+   "evidence": [
+    "S4",
+    "S5"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  }
+ ],
+ "gotchas": [
+  {
+   "title": "Rejection burns the app",
+   "detail": "You cannot reapply with the same app. A careless first try costs you the client ID and any connected users.",
+   "evidence": [
+    "S16"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Mixing products blocks the request",
+   "detail": "Development tier should only be requested on an app with no other API products.",
+   "evidence": [
+    "S10"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Most apps cannot refresh silently",
+   "detail": "Programmatic refresh is documented for approved Marketing partners. Otherwise expect to send users back through consent every 60 days.",
+   "evidence": [
+    "S18",
+    "S13"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "title": "Changing scopes logs users out",
+   "detail": "Asking for a different set of scopes invalidates that user’s earlier tokens.",
+   "evidence": [
+    "S19"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "symptom": "The Community Management product cannot be requested",
+   "action": "Your app probably has another product. Create a clean app and apply from there.",
+   "evidence": [
+    "S10"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "symptom": "The request was rejected",
+   "action": "Check the listed criteria, fix the gap, create a new app and reapply. Do not reuse the old one.",
+   "evidence": [
+    "S16"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  },
+  {
+   "symptom": "HTTP 401 invalid_request, “authorization code not found”",
+   "action": "The code was used, expired or wrong. Codes last 30 minutes. We got this with a made-up code.",
+   "evidence": [
+    "T2",
+    "S20"
+   ],
+   "kinds": [
+    "tested",
+    "documented"
+   ]
+  },
+  {
+   "symptom": "You have no registered company",
+   "action": "Launch with member posting only, or use a provider that already has approved access.",
+   "evidence": [
+    "S1",
+    "S7"
+   ],
+   "kinds": [
+    "documented"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "How long does Development tier vetting usually take?",
+   "why": "None of the pages we read gives a timeline. It is the biggest unknown in your plan."
+  },
+  {
+   "question": "How long does the Standard tier review take after the screencast is submitted?",
+   "why": "Needed to plan a launch date."
+  },
+  {
+   "question": "Does our use case fit the Community Management programme?",
+   "why": "Ask before applying, because a rejected app cannot reapply."
+  }
+ ],
+ "evidence": [
+  {
+   "id": "S1",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+   "quote": "Open Permissions are the only permissions that are available to all developers without special approval.",
+   "title": "Getting Access to LinkedIn APIs - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S2",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "quote": "every developer must complete an access request form(s) which LinkedIn will review and vet the developer and app",
+   "title": "Community Management App Review - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S3",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview",
+   "quote": "Per App : Increased from 100 to 500 requests.",
+   "title": "Community Management - Overview - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S4",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "quote": "Prepare to provide a company and product overview, description of your use case, and test credentials for our reviewers to review your application.",
+   "title": "Community Management App Review - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S5",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "quote": "To get access to Standard tier, you'll be required to complete this access request form and submit a screen recording of your app.",
+   "title": "Community Management App Review - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S6",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+   "quote": "Post, comment and like posts on behalf of an authenticated member.",
+   "title": "Getting Access to LinkedIn APIs - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S7",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "quote": "our Community Management APIs are only available to registered legal organizations for commercial use cases only.",
+   "title": "Community Management App Review - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S8",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+   "quote": "must be approved as a Sales Navigator Application Platform (SNAP) partner.",
+   "title": "Getting Access to LinkedIn APIs - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S9",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+   "quote": "Access is closed and may not be requested.",
+   "title": "Getting Access to LinkedIn APIs - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S10",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview",
+   "quote": "Only request Community Management API Development Tier access with new developer applications that don't have access to other API products.",
+   "title": "Community Management - Overview - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S11",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "quote": "Ensure that your application doesn't include any portion of the LinkedIn or Microsoft names or logos",
+   "title": "Community Management App Review - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S12",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+   "quote": "Add the redirect (callback) URL via HTTPS to your server.",
+   "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S13",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+   "quote": "Currently, all access tokens are issued with a 60-day lifespan.",
+   "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S14",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "quote": "Ensure a super admin of the LinkedIn Page associated with your organization has verified your application.",
+   "title": "Community Management App Review - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S15",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "quote": "Be prepared to share your business email address and your organization’s legal name, registered address, website, and privacy policy.",
+   "title": "Community Management App Review - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S16",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "quote": "You won't be able to re-apply for Development tier access with your existing app.",
+   "title": "Community Management App Review - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S17",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+   "quote": "Personal email addresses won't pass the vetting process.",
+   "title": "Community Management App Review - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S18",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/programmatic-refresh-tokens",
+   "quote": "LinkedIn supports programmatic refresh tokens for all approved Marketing Developer Platform (MDP) partners.",
+   "title": "Refresh Tokens with OAuth 2.0 - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S19",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+   "quote": "If you request a different scope than the previously granted scope, all the previous access tokens are invalidated.",
+   "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "id": "S20",
+   "kind": "documented",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+   "quote": "the authorization code has a 30-minute lifespan",
+   "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  }
+ ],
+ "probes": [
+  {
+   "type": "discovery",
+   "target": "www.linkedin.com",
+   "ok": false,
+   "result": "No OAuth discovery document published on this host",
+   "id": "T1",
+   "kind": "tested",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  },
+  {
+   "type": "token",
+   "target": "https://www.linkedin.com/oauth/v2/accessToken",
+   "url": "https://www.linkedin.com/oauth/v2/accessToken",
+   "ok": true,
+   "status": 401,
+   "error": "invalid_request",
+   "result": "Live. A fake client and code returned HTTP 401 with error \"invalid_request\".",
+   "id": "T2",
+   "kind": "tested",
+   "checkedAt": "2026-12-06T22:04:59.696Z"
+  }
+ ]
+}

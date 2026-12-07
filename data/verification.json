@@ -1,0 +1,149 @@
+{
+ "checkedAt": "2026-12-06T22:05:04.725Z",
+ "guides": [
+  {
+   "slug": "github",
+   "name": "GitHub",
+   "quotes": 13,
+   "confirmed": 13,
+   "pages": 4,
+   "probes": [
+    {
+     "id": "T1",
+     "target": "github.com",
+     "ok": false,
+     "result": "No OAuth discovery document published on this host"
+    },
+    {
+     "id": "T2",
+     "target": "https://github.com/login/oauth/access_token",
+     "ok": true,
+     "result": "Live. A fake client and code returned HTTP 404 with error \"Not Found\"."
+    }
+   ]
+  },
+  {
+   "slug": "gmail",
+   "name": "Gmail",
+   "quotes": 20,
+   "confirmed": 20,
+   "pages": 5,
+   "probes": [
+    {
+     "id": "T1",
+     "target": "accounts.google.com",
+     "ok": true,
+     "result": "Publishes OAuth settings. Authorize: https://accounts.google.com/o/oauth2/v2/auth. Token: https://oauth2.googleapis.com/token. PKCE: plain, S256."
+    },
+    {
+     "id": "T2",
+     "target": "https://oauth2.googleapis.com/token",
+     "ok": true,
+     "result": "Live. A fake client and code returned HTTP 401 with error \"invalid_client\"."
+    }
+   ]
+  },
+  {
+   "slug": "linear",
+   "name": "Linear",
+   "quotes": 14,
+   "confirmed": 14,
+   "pages": 3,
+   "probes": [
+    {
+     "id": "T1",
+     "target": "api.linear.app",
+     "ok": true,
+     "result": "Publishes OAuth settings. Authorize: https://linear.app/oauth/authorize. Token: https://api.linear.app/oauth/token. PKCE: S256."
+    },
+    {
+     "id": "T2",
+     "target": "mcp.linear.app",
+     "ok": true,
+     "result": "Publishes OAuth settings. Authorize: https://mcp.linear.app/authorize. Token: https://mcp.linear.app/token. PKCE: S256. Advertises self-service client registration for its MCP server: https://mcp.linear.app/register. We did not register a client."
+    },
+    {
+     "id": "T3",
+     "target": "https://api.linear.app/oauth/token",
+     "ok": true,
+     "result": "Live. A fake client and code returned HTTP 400 with error \"invalid_client\"."
+    }
+   ]
+  },
+  {
+   "slug": "linkedin",
+   "name": "LinkedIn",
+   "quotes": 20,
+   "confirmed": 20,
+   "pages": 5,
+   "probes": [
+    {
+     "id": "T1",
+     "target": "www.linkedin.com",
+     "ok": false,
+     "result": "No OAuth discovery document published on this host"
+    },
+    {
+     "id": "T2",
+     "target": "https://www.linkedin.com/oauth/v2/accessToken",
+     "ok": true,
+     "result": "Live. A fake client and code returned HTTP 401 with error \"invalid_request\"."
+    }
+   ]
+  },
+  {
+   "slug": "notion",
+   "name": "Notion",
+   "quotes": 11,
+   "confirmed": 11,
+   "pages": 2,
+   "probes": [
+    {
+     "id": "T1",
+     "target": "api.notion.com",
+     "ok": false,
+     "result": "No OAuth discovery document published on this host"
+    },
+    {
+     "id": "T2",
+     "target": "mcp.notion.com",
+     "ok": true,
+     "result": "Publishes OAuth settings. Authorize: https://mcp.notion.com/authorize. Token: https://mcp.notion.com/token. PKCE: S256. Advertises self-service client registration for its MCP server: https://mcp.notion.com/register. We did not register a client."
+    },
+    {
+     "id": "T3",
+     "target": "https://api.notion.com/v1/oauth/token",
+     "ok": true,
+     "result": "Live. A fake client and code returned HTTP 401 with error \"invalid_client\"."
+    }
+   ]
+  },
+  {
+   "slug": "slack",
+   "name": "Slack",
+   "quotes": 15,
+   "confirmed": 15,
+   "pages": 5,
+   "probes": [
+    {
+     "id": "T1",
+     "target": "slack.com",
+     "ok": true,
+     "result": "Publishes OAuth settings. Authorize: https://slack.com/openid/connect/authorize. Token: https://slack.com/api/openid.connect.token. PKCE support not stated."
+    },
+    {
+     "id": "T2",
+     "target": "mcp.slack.com",
+     "ok": true,
+     "result": "Publishes OAuth settings. Authorize: https://slack.com/oauth/v2_user/authorize. Token: https://slack.com/api/oauth.v2.user.access. PKCE: S256."
+    },
+    {
+     "id": "T3",
+     "target": "https://slack.com/api/oauth.v2.access",
+     "ok": true,
+     "result": "Live. A fake client and code returned HTTP 200 with error \"invalid_code\". Note the 200: check the body, not only the status code."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,369 @@
+{
+ "outcome": "oauth",
+ "name": "Slack",
+ "domain": "slack.com",
+ "category": "Messaging",
+ "challenge": "Live in a day, throttled until a long review",
+ "probePlan": {
+  "hosts": [
+   "slack.com",
+   "mcp.slack.com"
+  ],
+  "tokenEndpoint": "https://slack.com/api/oauth.v2.access"
+ },
+ "verdict": "Other workspaces can install today. But reading message history is throttled hard until you pass a Marketplace review that can take about 12 weeks.",
+ "difficulty": "hard",
+ "startUrl": "https://api.slack.com/apps",
+ "milestones": [
+  {
+   "id": "self",
+   "handsOnMinutes": [
+    15,
+    30
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Create the app from a manifest and install it in your own workspace.",
+   "evidence": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "pilot",
+   "handsOnMinutes": [
+    60,
+    180
+   ],
+   "waitDays": [
+    0,
+    0
+   ],
+   "note": "Turn on public distribution and share the install link. New unlisted commercial apps get 1 history request a minute, 15 messages each.",
+   "evidence": [
+    "S3",
+    "S4",
+    "S5"
+   ]
+  },
+  {
+   "id": "public",
+   "handsOnMinutes": [
+    480,
+    1440
+   ],
+   "waitDays": [
+    0,
+    84
+   ],
+   "note": "Marketplace review: up to 10 business days, then up to 10 weeks. You must already have real usage before applying.",
+   "evidence": [
+    "S6",
+    "S7"
+   ]
+  }
+ ],
+ "decision": {
+  "question": "Does your agent need to read channel history?",
+  "options": [
+   {
+    "label": "No: it posts, or replies when mentioned",
+    "effect": "Unlisted distribution may be enough. The tightened limits target two methods: conversations.history and conversations.replies.",
+    "evidence": [
+     "S8"
+    ]
+   },
+   {
+    "label": "Yes: it summarises or searches channels",
+    "effect": "Plan for the Marketplace from day one. At 15 messages a minute, a busy channel cannot be read in useful time.",
+    "evidence": [
+     "S5"
+    ]
+   },
+   {
+    "label": "It is only for your own company",
+    "effect": "Internal customer-built apps keep the higher limits.",
+    "evidence": [
+     "S9"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Generate an app manifest link",
+   "milestone": "self",
+   "owner": "agent",
+   "detail": "Write the manifest (name, scopes, redirect URLs, events) and URL-encode it into api.slack.com/apps?new_app=1&manifest_json=… Keep it in your repository.",
+   "url": "https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests/",
+   "evidence": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "title": "Create the app and install it",
+   "milestone": "self",
+   "owner": "you",
+   "detail": "Open the link, pick your workspace, review the scopes, create and install. Save the client ID, client secret and signing secret.",
+   "url": "https://api.slack.com/apps",
+   "evidence": [
+    "S2"
+   ]
+  },
+  {
+   "title": "Build the OAuth flow",
+   "milestone": "self",
+   "owner": "agent",
+   "detail": "Check the ok field in the response body. Slack returned HTTP 200 for our failed exchange, so status-code checks miss errors.",
+   "url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+   "evidence": [
+    "T3"
+   ]
+  },
+  {
+   "title": "Turn on public distribution",
+   "milestone": "pilot",
+   "owner": "you",
+   "detail": "Manage Distribution > Share Your App with Other Workspaces. Finish the checklist, then Activate Public Distribution. Every URL must support SSL.",
+   "url": "https://docs.slack.dev/app-management/distribution/",
+   "evidence": [
+    "S3",
+    "S4"
+   ]
+  },
+  {
+   "title": "Recruit pilot workspaces",
+   "milestone": "pilot",
+   "owner": "you",
+   "detail": "Get past 10 active workspaces or 20 monthly active users before applying; aim for both. Start now: this can decide your launch date as much as the review does.",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+   "evidence": [
+    "S7"
+   ]
+  },
+  {
+   "title": "Draft the submission",
+   "milestone": "public",
+   "owner": "agent",
+   "detail": "Prepare a reason for every scope, a test plan for the reviewer, privacy policy text and listing copy. Check each item against the guidelines.",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+   "evidence": [
+    "S10"
+   ]
+  },
+  {
+   "title": "Record a demo and submit",
+   "milestone": "public",
+   "owner": "you",
+   "detail": "Check it as a stranger would, then submit. Each resubmission in the first stage resets your place in the queue.",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+   "evidence": [
+    "S11"
+   ]
+  },
+  {
+   "title": "Wait for preliminary, then functional review",
+   "milestone": "public",
+   "owner": "provider",
+   "detail": "Feedback arrives in app settings and by email. Reply to every point before resubmitting.",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+   "evidence": [
+    "S6"
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "text": "Usage above Slack’s floor. They turn away apps with under 10 active workspaces and under 20 monthly active users",
+   "evidence": [
+    "S7"
+   ]
+  },
+  {
+   "text": "A finished product. Private betas are not accepted",
+   "evidence": [
+    "S12"
+   ]
+  },
+  {
+   "text": "SSL on redirect, event and interaction URLs",
+   "evidence": [
+    "S4"
+   ]
+  },
+  {
+   "text": "A policy of not training LLMs on Slack data",
+   "evidence": [
+    "S13"
+   ]
+  }
+ ],
+ "gotchas": [
+  {
+   "title": "The throttle arrives with your first customer",
+   "detail": "Internal apps keep the higher limits, so testing in your own workspace can feel fast. New commercial installs elsewhere get the low limit.",
+   "evidence": [
+    "S5",
+    "S9"
+   ]
+  },
+  {
+   "title": "Resubmitting resets your place",
+   "detail": "An incomplete first submission can cost weeks. Get a colleague to review it first.",
+   "evidence": [
+    "S11"
+   ]
+  },
+  {
+   "title": "Turning distribution off uninstalls customers",
+   "detail": "Deactivating removes the app from every workspace except the original.",
+   "evidence": [
+    "S14"
+   ]
+  },
+  {
+   "title": "Some workspaces only allow Marketplace apps",
+   "detail": "An admin may block you however good your install link is.",
+   "evidence": [
+    "S15"
+   ]
+  }
+ ],
+ "blockers": [
+  {
+   "symptom": "conversations.history is rate limited",
+   "action": "Check whether you are unlisted. If so, use events for new messages and plan for the Marketplace.",
+   "evidence": [
+    "S5",
+    "S8"
+   ]
+  },
+  {
+   "symptom": "A customer cannot install",
+   "action": "Their admin must approve, or they only allow Marketplace apps. Send the admin your scopes and reasons.",
+   "evidence": [
+    "S15"
+   ]
+  },
+  {
+   "symptom": "OAuth “succeeds” but there is no token",
+   "action": "Read the JSON body. Errors such as invalid_code come back with HTTP 200.",
+   "evidence": [
+    "T3"
+   ]
+  },
+  {
+   "symptom": "You cannot reach the usage floor",
+   "action": "Stay unlisted, and design around the two throttled methods until you have more users.",
+   "evidence": [
+    "S7",
+    "S8"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Do the reduced limits apply to installations that existed before May 2025?",
+   "why": "The changelog page we read says existing installs are unaffected. Confirm it if you have older installs, because limits have changed more than once."
+  },
+  {
+   "question": "What is the typical, rather than maximum, Marketplace review time?",
+   "why": "Only upper limits are published."
+  }
+ ],
+ "evidence": [
+  {
+   "id": "S1",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests/",
+   "quote": "If you want to share your manifest as a link, you can use the following URL pattern:"
+  },
+  {
+   "id": "S2",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests/",
+   "quote": "the URL will direct users right into the app creation flow."
+  },
+  {
+   "id": "S3",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/app-management/distribution/",
+   "quote": "Click Activate Public Distribution."
+  },
+  {
+   "id": "S4",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/app-management/distribution/",
+   "quote": "Slack apps open to installation by other workspaces have additional security requirements. Your app must support SSL for all of the following URLs:"
+  },
+  {
+   "id": "S5",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps/",
+   "quote": "will be limited to 1 request per minute, unless they are approved for the Slack Marketplace. The maximum and default for the limit parameter has been reduced to 15 objects."
+  },
+  {
+   "id": "S6",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+   "quote": "the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions"
+  },
+  {
+   "id": "S7",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+   "quote": "are installed on less than 10 active workspaces and have less than 20 monthly active users."
+  },
+  {
+   "id": "S8",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps/",
+   "quote": "We're making targeted rate limit changes to two specific Web API methods"
+  },
+  {
+   "id": "S9",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps/",
+   "quote": "Internal customer-built applications are not impacted by these changes."
+  },
+  {
+   "id": "S10",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+   "quote": "unnecessarily request a large number of scopes when there is a less permissive option."
+  },
+  {
+   "id": "S11",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+   "quote": "your place in the queue is reset each time you resubmit."
+  },
+  {
+   "id": "S12",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+   "quote": "are in private beta, still being built, or have not been fully tested."
+  },
+  {
+   "id": "S13",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+   "quote": "use Slack data to train Large Language Models (LLMs)."
+  },
+  {
+   "id": "S14",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/app-management/distribution/",
+   "quote": "This will remove the app from any workspaces that have installed it, aside from the original associated workspace."
+  },
+  {
+   "id": "S15",
+   "kind": "documented",
+   "url": "https://docs.slack.dev/app-management/distribution/",
+   "quote": "Other workspaces may only allow the installation of apps officially listed in the Slack Marketplace."
+  }
+ ]
+}
